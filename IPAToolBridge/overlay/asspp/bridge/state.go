@@ -226,7 +226,9 @@ func (k *fileKeychain) Get(key string) ([]byte, error) {
 
 	value, ok := k.values[key]
 	if !ok {
-		return nil, fmt.Errorf("keychain item %q not found", key)
+		// ipatool treats only fs.ErrNotExist / keyring.ErrKeyNotFound as "no saved
+		// account"; any other error aborts a first login without a storefront header.
+		return nil, fmt.Errorf("keychain item %q not found: %w", key, os.ErrNotExist)
 	}
 
 	return append([]byte(nil), value...), nil
