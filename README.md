@@ -1,120 +1,120 @@
-# Asspp
+<p align="center">
+  <img src="./Asspp/App/Assets.xcassets/AppIcon.appiconset/asspp_512.png" width="128" height="128" alt="Asspp icon">
+</p>
 
-**The Ultimate Multi-Region App Store Manager.**
+<h1 align="center">Asspp</h1>
 
-Asspp is a client for people who manage **multiple Apple IDs** across **different countries and regions**. Switch stores instantly, download apps from anywhere, and manage your IPA library without logging out of your device.
+<p align="center">
+  <b>Multi-account, multi-region App Store client for iOS.</b><br>
+  Search any storefront, get free apps, download signed IPAs and older versions.
+</p>
 
-[简体中文 🇨🇳](./Resources/i18n/zh-Hans/README.md)
+<p align="center">
+  <a href="https://github.com/tirls/Asspp/releases/latest"><img src="https://img.shields.io/github/v/release/tirls/Asspp?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/iOS-17.0%2B-blue" alt="iOS 17.0+">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
 
-> **About this fork.** The original [Lakr233/Asspp](https://github.com/Lakr233/Asspp) was archived on 2026-11-18, after the App Store started requiring device attestation (around 2026-11-06) and its own Store client stopped working. This fork keeps Asspp working on iOS by running sign-in, license acquisition and downloads through [ipatool](https://github.com/majd/ipatool)'s Store engine. Every push to `main` is built and released automatically.
+<p align="center">
+  English · <a href="./Resources/i18n/zh-Hans/README.md">简体中文</a>
+</p>
 
-![Preview](./Resources/Screenshots/Apptisan_Asspp.png)
+---
 
-## ✨ Why Asspp?
+## Features
 
-- **🌍 Multi-Region Access**: Browse and search the US, Japan, China, or any other App Store region. No more switching system accounts just to check an app.
-- **👥 Multi-Account Support**: Add unlimited Apple IDs. Asspp uses the right account for the store you are browsing.
-- **🎟 Free App Licenses**: Acquire licenses for free apps your account does not own yet, including accepting updated App Store terms.
-- **📦 IPA Management**: Download official, signed IPAs directly from Apple's servers for backup or sideloading.
-- **⏪ History Versions**: Find and download previous releases of an app.
+- **Every region**: search the US, Japan, China or any other App Store region without touching the Apple ID on your device.
+- **Multiple accounts**: add as many Apple IDs as you like; Asspp picks the account that matches the store you are in.
+- **Free app licenses**: get free apps your account does not own yet, including accepting updated App Store terms.
+- **Signed IPAs**: download the original, Apple-signed IPA for backup or sideloading.
+- **Older versions**: list an app's previous releases and download the one you need.
+- **Install on the device**: install downloaded IPAs straight from Asspp through a local install server.
+- **Chinese and English**: the whole interface is available in both.
 
-## 📥 Installation (iOS)
+## Install
 
-### Option 1: SideStore source (recommended)
+### SideStore source (recommended)
 
-Add this source in SideStore (**Sources → +**), then install Asspp from it. SideStore shows new versions as they are released.
+In SideStore, open **Sources → +** and add:
 
 ```
 https://github.com/tirls/Asspp/releases/latest/download/sidestore.json
 ```
 
-AltStore accepts the same source.
+Then install Asspp from that source. SideStore offers each new release as an update. AltStore accepts the same source.
 
-### Option 2: Install the IPA yourself
+### IPA
 
-1. Download the latest IPA: [Asspp.ipa](https://github.com/tirls/Asspp/releases/latest/download/Asspp.ipa) (all versions are on [Releases](https://github.com/tirls/Asspp/releases)).
-2. Sign and install it with SideStore, AltStore, TrollStore or another signing tool. The IPA is unsigned.
+Download [Asspp.ipa](https://github.com/tirls/Asspp/releases/latest/download/Asspp.ipa) (every version is on [Releases](https://github.com/tirls/Asspp/releases)) and sign it with SideStore, AltStore, TrollStore or any other signing tool. The IPA is unsigned.
 
-### First launch
+## Getting started
 
-The first sign-in downloads the Apple components that ipatool needs to answer the Store's device checks (several hundred MB, read from Apple's macOS restore image), showing the amount downloaded and the speed. To get it out of the way on Wi-Fi, use **Settings → Apple Components → Download Now** before adding an account. The components are cached afterwards (about 78 MB); iOS may remove them when storage runs low, and they download again when needed.
+### Apple components
 
-### Installing downloaded apps from Asspp
+The first sign-in downloads the Apple components needed to pass the App Store's device checks. They are read from Apple's macOS restore image (several hundred MB of transfer); Asspp shows the amount downloaded and the speed. To do it ahead of time on Wi-Fi, use **Settings → Apple Components → Download Now** before adding an account. The result is cached (about 78 MB); if iOS clears it to free space, it is downloaded again when needed.
 
-Asspp installs the IPAs it downloads through a small HTTPS server on the device (`localhost.tirls.cn`, which resolves to `127.0.0.1`). iOS requires that server to use a trusted certificate, so trust Asspp's certificate once:
+### Trusting the install certificate
 
-1. Asspp → **Settings → Install Certificate**, then install the downloaded profile in iOS **Settings**.
-2. iOS **Settings → General → About → Certificate Trust Settings**: turn on full trust for **Asspp Local CA &lt;date&gt;** (the name is shown in Asspp's Settings).
+Asspp installs IPAs through a small HTTPS server on the device at `localhost.tirls.cn`, a name that resolves to `127.0.0.1`. iOS only installs from a server with a trusted certificate, so trust Asspp's certificate once:
 
-The certificate is created on your device; its private key never leaves the device keychain and it is only valid for `localhost.tirls.cn`. Details: [LOCAL_CERTIFICATES.md](./Resources/Document/LOCAL_CERTIFICATES.md).
+1. In Asspp, **Settings → Install Certificate**, then install the downloaded profile in iOS **Settings**.
+2. In iOS, **Settings → General → About → Certificate Trust Settings**, turn on full trust for **Asspp Local CA &lt;date&gt;** (Asspp's Settings shows the exact name).
 
-### Upgrading from Asspp 4.3.1 or earlier, or the original Asspp
+The certificate is generated on your device. Its private key stays in the device keychain, and it can only be used for `localhost.tirls.cn`. Details: [LOCAL_CERTIFICATES.md](./Resources/Document/LOCAL_CERTIFICATES.md).
 
-Since 4.3.2 the app's bundle ID is `io.github.tirls.Asspp` (was `wiki.qaq.Asspp`), so iOS treats it as a new app and nothing carries over. Once:
+### Moving from an older Asspp
 
-1. In the **old** Asspp, open Settings and copy the **Device GUID**. Share any downloaded IPAs you want to keep.
-2. In SideStore, delete the old Asspp, then install Asspp again from the source above.
-3. In the new Asspp, Settings → **Edit Device GUID** and paste the old GUID, so Apple keeps seeing the same device.
-4. Add your accounts again. The first sign-in downloads the Apple components again.
-5. iOS Settings → General → **VPN & Device Management**: remove the old **Asspp Local Installation CA** profile, then trust the new certificate as described above.
+Builds that used the bundle ID `wiki.qaq.Asspp` (Asspp 4.3.1 and earlier) are a different app as far as iOS is concerned, and their data does not carry over. To move once:
 
-## 🖥 macOS
+1. In the old app, open Settings and copy the **Device GUID**. Share any IPAs you want to keep.
+2. Delete the old app and install Asspp from the source above.
+3. In Asspp, **Settings → Edit Device GUID** and paste the old GUID, so Apple keeps seeing the same device.
+4. Add your accounts again.
+5. In iOS, **Settings → General → VPN & Device Management**, remove the old **Asspp Local Installation CA** profile, then trust the new certificate as described above.
 
-No macOS build is released. The macOS app does not include the ipatool engine yet, so sign-in, licenses and downloads would fail there. The macOS code still builds (`Resources/Scripts/compile.release.osx.sh`) for future work.
-
-## 🛠 Requirements
-
-- **iOS**: iOS 17.0 or later.
-- **Apple ID**: Required to communicate with App Store APIs.
-
-## ⚙️ How it works
+## How it works
 
 | Part | Handled by |
 |---|---|
-| Sign-in, license acquisition, download resolution, version history | ipatool, linked into the iOS app as a Go library (`IPAToolBridge/`). ipatool runs Apple's own AppleMediaServices code in the Unicorn emulator to produce the Store's device attestation. |
-| Search and app lookup | Apple's public iTunes Search / Lookup API via ApplePackage. No account or device attestation is involved. |
-| Downloading the IPA, resuming, progress, writing licenses (`sinf`) and metadata into the IPA | Asspp itself. |
+| Sign-in, licenses, download links, version history | [ipatool](https://github.com/majd/ipatool), built into the app as a Go library (`IPAToolBridge/`). It runs Apple's AppleMediaServices code in the [Unicorn](https://github.com/unicorn-engine/unicorn) emulator to produce the device attestation the App Store requires. |
+| Search and app details | Apple's public iTunes Search / Lookup API. No account is involved. |
+| Downloading, resuming, progress, writing the license (`sinf`) and metadata into the IPA | Asspp. |
+| Installing on the device | A local HTTPS server and an `itms-services://` link, with a certificate created on the device. |
 
-Details: [IPATOOL_BRIDGE.md](./Resources/Document/IPATOOL_BRIDGE.md).
+More: [IPATOOL_BRIDGE.md](./Resources/Document/IPATOOL_BRIDGE.md).
 
-The Swift packages that come from the original author's GitHub account are mirrored to forks under [tirls](https://github.com/tirls) (`Asspp.xcworkspace/xcshareddata/swiftpm/configuration/mirrors.json`), so builds do not depend on those repositories staying online.
+## Releases
 
-## 🔢 Versions and releases
+- Every commit on `main` is built by GitHub Actions and published as a release with `Asspp.ipa` and `sidestore.json`.
+- The version comes from `Configuration/Version.xcconfig`, and every commit on `main` adds one to the patch number. **Settings → About** shows the version, the build number and the ipatool revision.
+- A weekly workflow checks ipatool for updates and opens a pull request with the build result.
 
-- The version comes from `Configuration/Version.xcconfig`. Every new commit on `main` adds one to the patch number (4.3.0, 4.3.1, …), and the build number counts the commits on `main`. **Settings → About** shows both, for example `4.3.2 (171)`, together with the linked ipatool revision.
-- Every push to `main` publishes a release `v<version>` with `Asspp.ipa` and `sidestore.json`.
-- A weekly workflow checks ipatool for updates and opens a pull request that pins the new revision, along with its build result.
-- CI caches Unicorn, Go and Swift package downloads between builds; the app itself is always compiled from scratch.
+## Building
 
-### Branches
+Requires macOS with Xcode, Go and CMake.
 
-| Branch | Contents |
-|---|---|
-| `main` | This fork: ipatool engine, automatic versions and releases |
-| `upstream-main` | The original Asspp 4.2.2, unchanged, as last released by Lakr233 |
+```bash
+cp Configuration/Developer.xcconfig.template Configuration/Developer.xcconfig   # set your team ID
+./Resources/Scripts/build.ipatool.sh                                             # build the ipatool library
+open Asspp.xcworkspace
+```
 
-## 🚨 Special Notice
+CI builds the release IPA with `Resources/Scripts/compile.release.mobile.ci.sh`. The macOS target still compiles but is not released, because the ipatool engine is iOS-only for now.
 
-Asspp talks to the same App Store protocol as `ipatool`. Apple has tightened it several times; the latest change (device attestation, November 2026) broke the original Asspp and is handled here through ipatool. **If Apple changes the protocol again, this fork can only recover once ipatool does.**
+## Please note
 
-**⚠️ Important Security Warnings:**
-1. **Protect your GUID:** Treat your device GUID as a highly sensitive password. Never share it.
-2. **Do NOT use your primary Apple ID:** Use a secondary account with this tool. If Apple bans the account, it could in theory lead to an Activation Lock you cannot remove (no confirmed cases, but there is no guarantee).
+- **Use a secondary Apple ID.** If Apple disables the account, it could in theory lead to an Activation Lock you cannot remove. No case is confirmed, but there is no guarantee.
+- **Keep your Device GUID private.** Treat it like a password.
+- **App Store changes.** Asspp relies on ipatool to keep up with the App Store protocol. If Apple changes it again, Asspp can only follow once ipatool does.
 
-## ⚠️ Disclaimer
+This project is for learning and research. It is not affiliated with Apple Inc. Use it at your own risk.
 
-This project is for educational and research purposes only. It is not affiliated with Apple Inc. Use at your own risk.
+## Credits
 
-## 🥰 Acknowledgments
-
-- [Lakr233/Asspp](https://github.com/Lakr233/Asspp) and [ApplePackage](https://github.com/Lakr233/ApplePackage) by Lakr Aream, the original project
+- Asspp was originally created by [Lakr Aream](https://github.com/Lakr233), together with [ApplePackage](https://github.com/Lakr233/ApplePackage)
 - [ipatool](https://github.com/majd/ipatool) by Majd Alfhaily
-- [Unicorn](https://github.com/unicorn-engine/unicorn) (TCI interpreter build from [Naville/unicorn](https://github.com/Naville/unicorn))
+- [Unicorn](https://github.com/unicorn-engine/unicorn), using the TCI interpreter build from [Naville/unicorn](https://github.com/Naville/unicorn)
 
-## 📄 License
+## License
 
-Asspp is MIT licensed. See [LICENSE](./LICENSE). iOS release builds also link ipatool (MIT) and Unicorn (GPLv2); the complete source for those builds, including the bridge and build scripts, is in this repository.
-
----
-
-Copyright © 2025 Lakr Aream. Fork changes © 2026 tirls. Released under the MIT License.
+MIT, see [LICENSE](./LICENSE). Release builds also include ipatool (MIT) and Unicorn (GPLv2); the complete source for those builds, including the bridge and build scripts, is in this repository.

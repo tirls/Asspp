@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Asspp is a multi-account App Store management app (iOS + macOS) for searching, downloading, and installing IPA files. It uses an Xcode workspace (`Asspp.xcworkspace`) with SPM dependencies including [ApplePackage](https://github.com/Lakr233/ApplePackage), the core library for App Store API communication, IPA handling, and signature injection.
+Asspp is a multi-account App Store management app for searching, downloading, and installing IPA files. iOS is the released platform; the macOS app still builds but is not released. It uses an Xcode workspace (`Asspp.xcworkspace`). On iOS, sign-in, licenses, download resolution and version history go through ipatool (`IPAToolBridge/`); [ApplePackage](https://github.com/Lakr233/ApplePackage) provides search/lookup, IPA handling and signature injection, and the macOS Store client.
 
 Bundle ID: `io.github.tirls.Asspp` (the original Asspp used `wiki.qaq.Asspp`; changing it makes iOS and SideStore treat the app as a different app with empty data). Deployment targets: iOS 17.0, macOS 15.0. Supports iPhone, iPad, and Mac (native, not Catalyst). No test targets exist.
 
@@ -25,7 +25,7 @@ xcodebuild -workspace Asspp.xcworkspace -scheme Asspp -configuration Debug -dest
 # CI release build (iOS IPA, unsigned)
 ./Resources/Scripts/compile.release.mobile.ci.sh "$(pwd)" "$(pwd)/Asspp.ipa"
 
-# CI release build (macOS zip)
+# macOS zip (builds, but is not released)
 ./Resources/Scripts/compile.release.osx.sh "$(pwd)" "$(pwd)/Asspp.zip"
 ```
 
