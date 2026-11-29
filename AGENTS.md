@@ -49,7 +49,8 @@ xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → 
 
 ## CI and Releases
 
-- `.github/workflows/build.yml` builds the iOS IPA (with the ipatool bridge) and the macOS zip on pushes, pull requests and `feat/**`. On a push to `main` it also publishes release `v<version>` with `Asspp.ipa`, `Asspp.zip` and `sidestore.json` (a SideStore/AltStore source written by `Resources/Scripts/sidestore.source.py` from the IPA's own Info.plist).
+- `.github/workflows/build.yml` builds the iOS IPA (with the ipatool bridge) on pushes, pull requests and `feat/**`; the macOS app is not built or released (no ipatool engine there yet). It caches Unicorn, Go and Swift packages outside the checkout (`ASSPP_IPATOOL_WORK`, `ASSPP_SPM_DIR`). On a push to `main` it also publishes release `v<version>` with `Asspp.ipa` and `sidestore.json` (a SideStore/AltStore source written by `Resources/Scripts/sidestore.source.py` from the IPA's own Info.plist).
+- Swift packages hosted under `github.com/Lakr233` resolve through forks under `github.com/tirls` via `Asspp.xcworkspace/xcshareddata/swiftpm/configuration/mirrors.json`. openssl-spm's prebuilt `libssl.xcframework.zip` is still downloaded from Lakr233/openssl-spm's release assets.
 - `.github/workflows/ipatool-update.yml` runs weekly, pushes `ipatool/<sha>` when ipatool's main moves, builds it through `build.yml` (`workflow_call`) and opens a pull request with the result.
 - `.github/workflows/download-checks.yml` runs `Resources/Scripts/check.downloads.sh`.
 

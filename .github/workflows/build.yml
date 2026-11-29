@@ -1,12 +1,15 @@
 name: Build App
 
-# Every push to main builds both apps and publishes a GitHub release
-# v<version> with Asspp.ipa, Asspp.zip and a SideStore source (sidestore.json).
+# Every push to main builds the iOS app and publishes a GitHub release
+# v<version> with Asspp.ipa and a SideStore source (sidestore.json).
 # Pull requests, feat/** branches and the ipatool update workflow only build.
 #
 # Stable links to the newest release:
 #   https://github.com/<owner>/<repo>/releases/latest/download/Asspp.ipa
 #   https://github.com/<owner>/<repo>/releases/latest/download/sidestore.json
+#
+# The macOS app is not built or released: it does not include the ipatool
+# Store engine yet. Resources/Scripts/compile.release.osx.sh still builds it.
 
 on:
   push:
@@ -27,6 +30,10 @@ permissions:
 jobs:
   build-ios:
     runs-on: macos-26
+    env:
+      # Kept outside the checkout: the compile script starts with `git clean -fdx`.
+      ASSPP_IPATOOL_WORK: ${{ runner.temp }}/IPATool
+      ASSPP_SPM_DIR: ${{ runner.temp }}/SourcePackages
 
     steps:
       - name: Checkout
@@ -36,6 +43,7 @@ jobs:
           fetch-depth: 0 # Resources/Scripts/version.sh counts commits
 
       - name: Select newest non-beta Xcode
+        id: xcode
         run: |
           set -euo pipefail
           best_path=""
@@ -62,6 +70,11 @@ jobs:
           echo "Selected Xcode $best_ver at $best_path"
           sudo xcode-select -s "$best_path"
           xcodebuild -version
+          # Cache keys below include the exact Xcode build, so a runner image
+          # update rebuilds Unicorn with the new SDK instead of reusing it.
+          echo "build=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+          unicorn=$(sed -n 's/^UNICORN_REVISION="\([0-9a-f]*\)"$/\1/p' Resources/Scripts/build.ipatool.sh)
+          echo "unicorn=$unicorn" >> "$GITHUB_OUTPUT"
 
       - name: Ensure iOS platform is installed
         run: xcodebuild -downloadPlatform iOS || true
@@ -75,7 +88,38 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: stable
-          cache: false
+          cache: false # cached below, keyed on the pinned ipatool revision
+
+      # Unicorn (TCI interpreter) is the slowest part of the ipatool bridge
+      # (about 4 minutes) and only changes with UNICORN_REVISION or Xcode.
+      - name: Cache Unicorn
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/IPATool/unicorn-*.tar.gz
+            ${{ runner.temp }}/IPATool/unicorn-${{ steps.xcode.outputs.unicorn }}
+            ${{ runner.temp }}/IPATool/unicorn-build-iphoneos
+          key: unicorn-${{ steps.xcode.outputs.unicorn }}-xcode-${{ steps.xcode.outputs.build }}-ios17
+
+      # Go's module and build caches are content-addressed: an older cache
+      # (restore-keys) is safe to reuse, Go recompiles whatever changed.
+      - name: Cache Go
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/Library/Caches/go-build
+          key: go-${{ runner.os }}-${{ hashFiles('Resources/Scripts/build.ipatool.sh', 'IPAToolBridge/**') }}
+          restore-keys: go-${{ runner.os }}-
+
+      # Swift package checkouts and binary artifacts; Xcode re-verifies them
+      # against Package.resolved, so a partial match is safe too.
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/SourcePackages
+          key: spm-${{ hashFiles('Asspp.xcworkspace/xcshareddata/swiftpm/Package.resolved', 'Asspp.xcworkspace/xcshareddata/swiftpm/configuration/mirrors.json') }}
+          restore-keys: spm-
 
       # Output outside the repo: the compile scripts begin with `git clean -fdx`.
       - name: Build
@@ -92,66 +136,9 @@ jobs:
           name: Asspp.ipa
           path: ${{ runner.temp }}/Asspp.ipa
 
-  build-osx:
-    runs-on: macos-26
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          fetch-depth: 0 # Resources/Scripts/version.sh counts commits
-
-      - name: Select newest non-beta Xcode
-        run: |
-          set -euo pipefail
-          best_path=""
-          best_ver=""
-          for app in /Applications/Xcode*.app; do
-            [ -d "$app" ] || continue
-            info="$app/Contents/Info.plist"
-            [ -f "$info" ] || continue
-            # Skip beta/release-candidate installs.
-            case "$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')" in
-              *beta*|*_rc*) continue ;;
-            esac
-            ver="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$info" 2>/dev/null || true)"
-            [ -n "$ver" ] || continue
-            if [ -z "$best_ver" ] || [ "$(printf '%s\n%s\n' "$best_ver" "$ver" | sort -V | tail -1)" = "$ver" ]; then
-              best_ver="$ver"
-              best_path="$app"
-            fi
-          done
-          if [ -z "$best_path" ]; then
-            echo "::error::No non-beta Xcode found"
-            exit 1
-          fi
-          echo "Selected Xcode $best_ver at $best_path"
-          sudo xcode-select -s "$best_path"
-          xcodebuild -version
-
-      - name: Install Procursus
-        uses: dhinakg/procursus-action@main
-        with:
-          packages: ldid findutils sed coreutils make
-
-      - name: Build
-        run: |
-          chmod +x Resources/Scripts/compile.release.osx.sh
-          ./Resources/Scripts/compile.release.osx.sh "$(pwd)" "${RUNNER_TEMP}/Asspp.zip"
-
-      - name: Check release privacy
-        run: python3 Resources/Scripts/check.release.privacy.py "${RUNNER_TEMP}/Asspp.zip"
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: Asspp.zip
-          path: ${{ runner.temp }}/Asspp.zip
-
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [build-ios, build-osx]
+    needs: [build-ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -218,7 +205,7 @@ jobs:
           BUILD: ${{ steps.version.outputs.build }}
         run: |
           set -euo pipefail
-          assets=(dist/Asspp.ipa dist/Asspp.zip dist/sidestore.json)
+          assets=(dist/Asspp.ipa dist/sidestore.json)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${assets[@]}" --clobber
           else

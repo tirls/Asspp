@@ -23,6 +23,7 @@ struct AddAccountView: View {
     @State private var authenticator: ApplePackage.Authenticator?
     @State private var isAuthenticating = false
     @State private var error: Error?
+    @State private var components = AppleComponents.shared
 
     var body: some View {
         Form {
@@ -126,14 +127,19 @@ struct AddAccountView: View {
             } footer: {
                 if isAuthenticating, IPATool.isAvailable {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("The first sign-in downloads about 175 MB of Apple components and can take a long time. Keep Asspp open.")
-                        if let progress = IPAToolStatus.shared.message {
-                            Text(progress)
-                                .font(.footnote.monospaced())
+                        if components.isDownloading, let status = components.status {
+                            Text("Downloading the Apple components needed for the first sign-in. Keep Asspp open.")
+                            AppleComponentsProgress(status: status, bytesPerSecond: components.bytesPerSecond)
+                        } else if components.status?.cached != true {
+                            Text("The first sign-in downloads about 175 MB of Apple components and can take a long time. Keep Asspp open.")
+                        } else {
+                            Text("Signing in…")
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .foregroundStyle(.secondary)
+                    .onAppear { components.beginObserving() }
+                    .onDisappear { components.endObserving() }
                 } else if let error {
                     Text(error.localizedDescription)
                         .frame(maxWidth: .infinity, alignment: .leading)

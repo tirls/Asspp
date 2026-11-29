@@ -40,15 +40,8 @@ struct SettingView: View {
 
     private var formContent: some View {
         Form {
-            Section {
-                Toggle("Demo Mode", isOn: $vm.demoMode)
-                Button("Delete All Downloads", role: .destructive) {
-                    Downloads.this.removeAll()
-                }
-            } header: {
-                Text("General")
-            } footer: {
-                Text("Demo mode redacts all accounts and sensitive information.")
+            if IPATool.isAvailable {
+                AppleComponentsSection()
             }
 
             Section {
@@ -136,6 +129,39 @@ struct SettingView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Changing the device GUID may cause all existing accounts to stop working. Apple limits the number of devices you can sign in with at once.")
+            }
+
+            Section {
+                Button("Delete All Downloads", role: .destructive) {
+                    Downloads.this.removeAll()
+                }
+                Toggle("Demo Mode", isOn: $vm.demoMode)
+            } header: {
+                Text("General")
+            } footer: {
+                Text("Demo mode redacts all accounts and sensitive information.")
+            }
+
+            Section {
+                LabeledContent("Version") {
+                    Text(version)
+                        .textSelection(.enabled)
+                }
+                if let revision = IPATool.linkedRevision {
+                    LabeledContent("ipatool") {
+                        if let url = AppLinks.ipatoolCommit(revision) {
+                            Link(String(revision.prefix(7)), destination: url)
+                        } else {
+                            Text(String(revision.prefix(7)))
+                        }
+                    }
+                }
+                Link("Check for Updates", destination: AppLinks.latestRelease)
+                Link("Source Code", destination: AppLinks.repository)
+            } header: {
+                Text("About")
+            } footer: {
+                Text("Based on Asspp by Lakr Aream. Sign-in, licenses and downloads use ipatool by Majd Alfhaily.")
             }
 
             Section {

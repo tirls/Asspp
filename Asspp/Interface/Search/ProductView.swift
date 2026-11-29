@@ -109,7 +109,13 @@ struct ProductView: View {
     private func acquireLicense() async throws {
         guard let account else { return }
         if IPATool.isAvailable {
-            try await IPATool.purchase(account: account.requireIPAToolAccount(), package: archive.package)
+            do {
+                try await IPATool.purchase(account: account.requireIPAToolAccount(), package: archive.package)
+            } catch let error as IPAToolError where error.code == "licenseAlreadyExists" {
+                // Owning the license already is the outcome the user asked for.
+                licenseHint = Hint(message: String(localized: "This account already owns a license for this app."), color: .green)
+                return
+            }
         } else {
             try await vm.withAccount(id: account.id) { userAccount in
                 try await ApplePackage.Authenticator.rotatePasswordToken(for: &userAccount.account)

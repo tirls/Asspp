@@ -86,6 +86,17 @@ var handlers = map[string]handler{
 	"versionMetadata": handleVersionMetadata,
 	"purchase":        handlePurchase,
 	"forget":          handleForget,
+	"assetsStatus":    handleAssetsStatus,
+	"prepareAssets":   handlePrepareAssets,
+	"about":           handleAbout,
+}
+
+// quietOperations are not logged: configure runs at every launch, assetsStatus
+// is polled while a progress bar is visible and about is a constant.
+var quietOperations = map[string]bool{
+	"configure":    true,
+	"assetsStatus": true,
+	"about":        true,
 }
 
 var (
@@ -156,12 +167,12 @@ func call(operation string, request []byte) (output string) {
 	}
 
 	started := time.Now()
-	if operation != "configure" {
+	if !quietOperations[operation] {
 		logf("%s started", operation)
 	}
 
 	result, err := handle(ctx, request)
-	if operation != "configure" {
+	if !quietOperations[operation] {
 		status := "ok"
 		if err != nil {
 			status = classify(err).Code + ": " + redact(err.Error())

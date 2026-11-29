@@ -34,6 +34,9 @@ struct SearchView: View {
     let regionKeys = Array(ApplePackage.Configuration.storeFrontValues.keys.sorted())
 
     @State private var searchError: String?
+    /// Newline-separated, newest first, at most `recentSearchLimit` terms.
+    @AppStorage("recentSearches") private var recentSearchesRaw = ""
+    private let recentSearchLimit = 10
     #if DEBUG
         @AppStorage("searchResults") // reduce API calls
         var searchResult: [AppStore.AppPackage] = []
@@ -149,9 +152,26 @@ struct SearchView: View {
                 }
                 .transition(.opacity)
             }
+            if !searching, searchResult.isEmpty, !recentSearches.isEmpty {
+                Section("Recent Searches") {
+                    ForEach(recentSearches, id: \.self) { term in
+                        Button {
+                            searchKey = term
+                            search()
+                        } label: {
+                            Label(term, systemImage: "clock.arrow.circlepath")
+                        }
+                    }
+                    Button("Clear Recent Searches", role: .destructive) {
+                        recentSearchesRaw = ""
+                    }
+                }
+                .transition(.opacity)
+            }
         }
         .formStyle(.grouped)
         .animation(.spring, value: searchError)
+        .animation(.spring, value: recentSearchesRaw)
         .navigationDestination(for: ProductDestination.self) { dest in
             ProductView(archive: dest.archive, region: dest.region, navigationPath: $navigationPath)
         }
@@ -175,6 +195,19 @@ struct SearchView: View {
         // Defer so the search field exists when focus is assigned, whether the
         // view was already visible or is appearing for the first time.
         DispatchQueue.main.async { searchKeyFocused = true }
+    }
+
+    private var recentSearches: [String] {
+        recentSearchesRaw.split(separator: "\n").map(String.init)
+    }
+
+    /// Moves `term` to the front of the recent searches, dropping duplicates.
+    private func rememberSearch(_ term: String) {
+        let term = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return }
+        var terms = recentSearches.filter { $0.caseInsensitiveCompare(term) != .orderedSame }
+        terms.insert(term, at: 0)
+        recentSearchesRaw = terms.prefix(recentSearchLimit).joined(separator: "\n")
     }
 
     func buildPickView(for keys: [String], @ViewBuilder label: () -> some View) -> some View {
@@ -214,13 +247,15 @@ struct SearchView: View {
                     searching = false
                     searchResult = result.map { AppStore.AppPackage(software: $0, entityType: entityType) }
                     searchError = nil
+                    rememberSearch(searchKey)
                 }
             } catch {
                 logger.error("search failed: term=\(searchKey) error=\(error.localizedDescription)")
                 await MainActor.run {
                     searching = false
                     searchResult = []
-                    searchError = error.localizedDescription
+                    searchError = String(localized: "Search failed. Check the network and try again.")
+                        + "\n" + String(localized: "Details: \(error.localizedDescription)")
                 }
             }
         }

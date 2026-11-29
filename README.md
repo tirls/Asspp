@@ -37,18 +37,15 @@ AltStore accepts the same source.
 
 ### First launch
 
-The first sign-in downloads about **175 MB** of Apple components that ipatool needs to answer the Store's device checks. They are cached afterwards, so later launches start immediately.
+The first sign-in downloads about **175 MB** of Apple components that ipatool needs to answer the Store's device checks, with a progress bar. To get it out of the way on Wi-Fi, use **Settings → Apple Components → Download Now** before adding an account. The components are cached afterwards (about 78 MB); iOS may remove them when storage runs low, and they download again when needed.
 
 ## 🖥 macOS
 
-A macOS build (`Asspp.zip`) is attached to every release, but it **does not include the ipatool engine** yet. It still uses the original Store client, so sign-in, licenses and downloads are likely to fail there. Use the iOS app.
-
-If you still want to try it: unzip, move `Asspp.app` to Applications, then Control-click it and choose **Open** (or allow it in **System Settings → Privacy & Security**), because the app is not notarized.
+No macOS build is released. The macOS app does not include the ipatool engine yet, so sign-in, licenses and downloads would fail there. The macOS code still builds (`Resources/Scripts/compile.release.osx.sh`) for future work.
 
 ## 🛠 Requirements
 
 - **iOS**: iOS 17.0 or later.
-- **macOS**: macOS 15.0 or later.
 - **Apple ID**: Required to communicate with App Store APIs.
 
 ## ⚙️ How it works
@@ -61,11 +58,14 @@ If you still want to try it: unzip, move `Asspp.app` to Applications, then Contr
 
 Details: [IPATOOL_BRIDGE.md](./Resources/Document/IPATOOL_BRIDGE.md).
 
+The Swift packages that come from the original author's GitHub account are mirrored to forks under [tirls](https://github.com/tirls) (`Asspp.xcworkspace/xcshareddata/swiftpm/configuration/mirrors.json`), so builds do not depend on those repositories staying online.
+
 ## 🔢 Versions and releases
 
-- The version comes from `Configuration/Version.xcconfig`. Every new commit on `main` adds one to the patch number (4.3.0, 4.3.1, …), and the build number counts all commits. The welcome screen shows both, for example `4.3.1 (170)`.
-- Every push to `main` publishes a release `v<version>` with `Asspp.ipa`, `Asspp.zip` and `sidestore.json`.
+- The version comes from `Configuration/Version.xcconfig`. Every new commit on `main` adds one to the patch number (4.3.0, 4.3.1, …), and the build number counts the commits on `main`. **Settings → About** shows both, for example `4.3.2 (171)`, together with the linked ipatool revision.
+- Every push to `main` publishes a release `v<version>` with `Asspp.ipa` and `sidestore.json`.
 - A weekly workflow checks ipatool for updates and opens a pull request that pins the new revision, along with its build result.
+- CI caches Unicorn, Go and Swift package downloads between builds; the app itself is always compiled from scratch.
 
 ### Branches
 
@@ -98,4 +98,4 @@ Asspp is MIT licensed. See [LICENSE](./LICENSE). iOS release builds also link ip
 
 ---
 
-Copyright © 2025 Lakr Aream. All Rights Reserved.
+Copyright © 2025 Lakr Aream. Fork changes © 2026 tirls. Released under the MIT License.

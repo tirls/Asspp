@@ -167,30 +167,42 @@ struct MainView: View {
             }
             CommandGroup(replacing: .help) {
                 Button("Asspp Help", systemImage: "") {
-                    NSWorkspace.shared.open(URL(string: "https://github.com/Lakr233/Asspp")!)
+                    NSWorkspace.shared.open(AppLinks.repository)
                 }
             }
         }
     }
 #else
+    /// iOS tabs. There is no Home tab: the app opens on Search, and the version
+    /// is shown in Settings → About.
+    enum MainTab: Hashable {
+        case accounts
+        case search
+        case downloads
+        case settings
+    }
+
     private struct LegacyTabMainView: View {
         @State var dvm = Downloads.this
+        @State private var selection = MainTab.search
 
         var body: some View {
-            TabView {
-                WelcomeView()
-                    .tabItem { Label("Home", systemImage: "house") }
+            TabView(selection: $selection) {
                 AccountView()
                     .tabItem { Label("Accounts", systemImage: "person") }
+                    .tag(MainTab.accounts)
                 SearchView()
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                    .tag(MainTab.search)
                 DownloadView()
                     .tabItem {
                         Label("Downloads", systemImage: "arrow.down.circle")
                     }
                     .badge(dvm.runningTaskCount) // putting badge inside will not work on iOS versions before 18
+                    .tag(MainTab.downloads)
                 SettingView()
                     .tabItem { Label("Settings", systemImage: "gear") }
+                    .tag(MainTab.settings)
             }
         }
     }
@@ -198,17 +210,17 @@ struct MainView: View {
     @available(iOS 18.0, *)
     struct NewMainView: View {
         @State var dvm = Downloads.this
+        @State private var selection = MainTab.search
 
         var body: some View {
-            TabView {
-                Tab("Home", systemImage: "house") { WelcomeView() }
-                Tab("Accounts", systemImage: "person") { AccountView() }
-                Tab(role: .search) {
+            TabView(selection: $selection) {
+                Tab("Accounts", systemImage: "person", value: MainTab.accounts) { AccountView() }
+                Tab(value: MainTab.search, role: .search) {
                     SearchView()
                 }
-                Tab("Downloads", systemImage: "arrow.down.circle") { DownloadView() }
+                Tab("Downloads", systemImage: "arrow.down.circle", value: MainTab.downloads) { DownloadView() }
                     .badge(dvm.runningTaskCount)
-                Tab("Settings", systemImage: "gear") { SettingView() }
+                Tab("Settings", systemImage: "gear", value: MainTab.settings) { SettingView() }
             }
             .neverMinimizeTab()
             .activateSearchWhenSearchTabSelected()
