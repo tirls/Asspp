@@ -192,15 +192,15 @@ struct MainView: View {
                 AccountView()
                     .tabItem { Label("Accounts", systemImage: "person") }
                     .tag(MainTab.accounts)
-                SearchView()
-                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
-                    .tag(MainTab.search)
                 DownloadView()
                     .tabItem {
                         Label("Downloads", systemImage: "arrow.down.circle")
                     }
                     .badge(dvm.runningTaskCount) // putting badge inside will not work on iOS versions before 18
                     .tag(MainTab.downloads)
+                SearchView()
+                    .tabItem { Label("Search", systemImage: "magnifyingglass") }
+                    .tag(MainTab.search)
                 SettingView()
                     .tabItem { Label("Settings", systemImage: "gear") }
                     .tag(MainTab.settings)
@@ -216,9 +216,9 @@ struct MainView: View {
         var body: some View {
             TabView(selection: $selection) {
                 Tab("Accounts", systemImage: "person", value: MainTab.accounts) { AccountView() }
-                Tab("Search", systemImage: "magnifyingglass", value: MainTab.search) { SearchView() }
                 Tab("Downloads", systemImage: "arrow.down.circle", value: MainTab.downloads) { DownloadView() }
                     .badge(dvm.runningTaskCount)
+                Tab("Search", systemImage: "magnifyingglass", value: MainTab.search) { SearchView() }
                 Tab("Settings", systemImage: "gear", value: MainTab.settings) { SettingView() }
             }
             .neverMinimizeTab()

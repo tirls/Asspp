@@ -23,6 +23,13 @@ final class SearchFieldFocus {
     }
 }
 
+/// App Store search.
+///
+/// The field sits at the top of the page. Focusing it shows recent searches
+/// as suggestions (filtered by what is typed), also after a search. Below the
+/// field a filter row picks the device type and the store region. The list
+/// shows, in order of precedence: an error, progress, results, "no results",
+/// or — before the first search — recent searches.
 struct SearchView: View {
     @AppStorage("searchKey") var searchKey = ""
     @AppStorage("searchRegion") var searchRegion = "US"
@@ -31,12 +38,14 @@ struct SearchView: View {
     @State private var searchType = EntityType.iPhone
 
     @State private var searching = false
+    /// The term of the last completed search; nil before searching.
+    @State private var lastQuery: String?
     let regionKeys = Array(ApplePackage.Configuration.storeFrontValues.keys.sorted())
 
     @State private var searchError: String?
     /// Newline-separated, newest first, at most `recentSearchLimit` terms.
     @AppStorage("recentSearches") private var recentSearchesRaw = ""
-    private let recentSearchLimit = 10
+    private let recentSearchLimit = 20
     #if DEBUG
         @AppStorage("searchResults") // reduce API calls
         var searchResult: [AppStore.AppPackage] = []
@@ -46,136 +55,245 @@ struct SearchView: View {
 
     @State private var navigationPath = NavigationPath()
     @State private var vm = AppStore.this
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
     var possibleRegion: Set<String> {
         vm.possibleRegions
     }
 
     var body: some View {
         NavigationStack(path: $navigationPath) {
-            legacyContent
+            page
         }
     }
 
-    var searchTypePicker: some View {
-        Picker(selection: $searchType) {
-            ForEach(EntityType.allCases) { type in
-                Text(type.rawValue).tag(type)
+    // MARK: - Page
+
+    private var page: some View {
+        list
+            .searchable(text: $searchKey, placement: searchFieldPlacement, prompt: "App name or Bundle ID")
+            .searchSuggestions { suggestions }
+            .modifier(SearchFieldFocusBinding(focused: $searchKeyFocused))
+            .onSubmit(of: .search) { search() }
+            .onChange(of: searchKey) { _, text in
+                // Clearing the field goes back to recent searches.
+                if text.isEmpty, !searching {
+                    searchResult = []
+                    lastQuery = nil
+                    searchError = nil
+                }
             }
+            .navigationTitle("Search")
+            .navigationDestination(for: ProductDestination.self) { dest in
+                ProductView(archive: dest.archive, region: dest.region, navigationPath: $navigationPath)
+            }
+            .navigationDestination(for: PackageManifest.self) { manifest in
+                PackageView(pkg: manifest)
+            }
+            .onAppear {
+                consumePendingFocus()
+                focusWhenIdle()
+            }
+            .onChange(of: searchFocus.pending) { _, isPending in
+                if isPending {
+                    consumePendingFocus()
+                }
+            }
+    }
+
+    private var searchFieldPlacement: SearchFieldPlacement {
+        #if os(iOS)
+            .navigationBarDrawer(displayMode: .always)
+        #else
+            .automatic
+        #endif
+    }
+
+    private var list: some View {
+        List {
+            Section {
+                filterRow
+            }
+
+            if let searchError {
+                Section {
+                    Text(searchError)
+                        .foregroundStyle(.red)
+                        .textSelection(.enabled)
+                    Button("Try Again", systemImage: "arrow.clockwise") { search() }
+                        .disabled(searchKey.isEmpty)
+                }
+            } else if searching {
+                Section {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Searching…")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } else if !searchResult.isEmpty {
+                Section {
+                    ForEach(searchResult) { item in
+                        NavigationLink(value: ProductDestination(archive: item, region: searchRegion)) {
+                            ArchivePreviewView(archive: item)
+                        }
+                    }
+                } header: {
+                    Text("\(searchResult.count) Results")
+                }
+            } else if let lastQuery {
+                Section {
+                    ContentUnavailableView.search(text: lastQuery)
+                        .listRowBackground(Color.clear)
+                }
+            } else if !recentSearches.isEmpty {
+                Section {
+                    ForEach(recentSearches, id: \.self) { term in
+                        recentRow(term)
+                    }
+                    .onDelete { offsets in
+                        forget(recentSearches.enumerated().filter { offsets.contains($0.offset) }.map(\.element))
+                    }
+                } header: {
+                    HStack {
+                        Text("Recent Searches")
+                        Spacer()
+                        Button("Clear") { recentSearchesRaw = "" }
+                            .font(.footnote)
+                            .textCase(nil)
+                    }
+                }
+            } else {
+                Section {
+                    ContentUnavailableView(
+                        "Search the App Store",
+                        systemImage: "magnifyingglass",
+                        description: Text("Enter an app name or a bundle ID to search the \(Self.regionName(searchRegion)) store.")
+                    )
+                    .listRowBackground(Color.clear)
+                }
+            }
+        }
+        #if os(iOS)
+        .listStyle(.insetGrouped)
+        #endif
+        .animation(.default, value: searching)
+        .animation(.default, value: searchResult)
+        .animation(.default, value: searchError)
+        .animation(.default, value: recentSearchesRaw)
+    }
+
+    private func recentRow(_ term: String) -> some View {
+        Button {
+            searchKey = term
+            search()
         } label: {
-            Label("Type", systemImage: searchType.iconName)
+            Label {
+                Text(term)
+                    .foregroundStyle(.primary)
+            } icon: {
+                Image(systemName: "clock.arrow.circlepath")
+                    .foregroundStyle(.secondary)
+            }
         }
-        .onChange(of: searchType) { _, _ in
-            searchResult = []
+    }
+
+    /// Shown while the field is focused: recent searches matching the text.
+    @ViewBuilder
+    private var suggestions: some View {
+        let text = searchKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = text.isEmpty
+            ? recentSearches
+            : recentSearches.filter { $0.localizedCaseInsensitiveContains(text) && $0 != text }
+        if !matches.isEmpty {
+            Section(text.isEmpty ? LocalizedStringKey("Recent Searches") : LocalizedStringKey("Matching Recent Searches")) {
+                ForEach(matches.prefix(8), id: \.self) { term in
+                    recentRow(term)
+                }
+            }
         }
+    }
+
+    // MARK: - Filters
+
+    private var filterRow: some View {
+        HStack(spacing: 8) {
+            Menu {
+                Picker("Type", selection: $searchType) {
+                    ForEach(EntityType.allCases) { type in
+                        Label(type.displayName, systemImage: type.iconName).tag(type)
+                    }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Label(searchType.displayName, systemImage: searchType.iconName)
+            }
+
+            Menu {
+                if !possibleRegionKeys.isEmpty {
+                    regionPicker(for: possibleRegionKeys) {
+                        Label("Your Accounts' Regions", systemImage: "person.crop.circle.badge.checkmark")
+                    }
+                    .pickerStyle(.inline)
+                    regionPicker(for: regionKeys) {
+                        Label("All Regions", systemImage: "globe")
+                    }
+                    .pickerStyle(.menu)
+                } else {
+                    regionPicker(for: regionKeys) {
+                        Label("All Regions", systemImage: "globe")
+                    }
+                    .pickerStyle(.inline)
+                }
+            } label: {
+                Text(verbatim: "\(Self.flag(searchRegion)) \(Self.regionName(searchRegion))")
+            }
+
+            Spacer(minLength: 0)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+        .onChange(of: searchType) { _, _ in refreshAfterFilterChange() }
+        .onChange(of: searchRegion) { _, _ in refreshAfterFilterChange() }
     }
 
     var possibleRegionKeys: [String] {
         regionKeys.filter { possibleRegion.contains($0) }
     }
 
-    func searchRegionView() -> some View {
-        Menu {
-            if !possibleRegionKeys.isEmpty {
-                buildPickView(
-                    for: possibleRegionKeys,
-                ) {
-                    Label("Available Regions", systemImage: "checkmark.seal")
-                }
-                .pickerStyle(.inline)
-
-                buildPickView(
-                    for: regionKeys,
-                ) {
-                    Label("All Regions", systemImage: "globe")
-                }
-                .pickerStyle(.menu)
-            } else {
-                buildPickView(
-                    for: regionKeys,
-                ) {}
-                    .pickerStyle(.inline)
+    private func regionPicker(for keys: [String], @ViewBuilder label: () -> some View) -> some View {
+        Picker(selection: $searchRegion) {
+            ForEach(keys, id: \.self) { key in
+                Text(verbatim: "\(Self.flag(key)) \(Self.regionName(key)) (\(key))")
+                    .tag(key)
             }
         } label: {
-            Label(searchRegion, systemImage: "globe")
+            label()
         }
-        .onChange(of: searchRegion) { _, _ in
+    }
+
+    /// Re-runs the last search in the new store or for the new device type.
+    private func refreshAfterFilterChange() {
+        if lastQuery != nil, !searchKey.isEmpty {
+            search()
+        } else {
             searchResult = []
         }
     }
 
-    @ToolbarContentBuilder
-    var tools: some ToolbarContent {
-        ToolbarItem(placement: .automatic) {
-            Menu {
-                searchTypePicker
-                    .labelsHidden()
-                    .pickerStyle(.inline)
-            } label: {
-                Label("Type", systemImage: searchType.iconName)
-            }
-            .menuIndicator(.hidden)
-        }
-
-        ToolbarItem(placement: .automatic) {
-            searchRegionView()
-                .menuIndicator(.hidden)
-        }
+    static func flag(_ regionCode: String) -> String {
+        regionCode.uppercased().unicodeScalars
+            .compactMap { UnicodeScalar(127_397 + $0.value) }
+            .map(String.init)
+            .joined()
     }
 
-    var content: some View {
-        Form {
-            if let searchError {
-                Section {
-                    Text(searchError)
-                        .foregroundStyle(.red)
-                }
-            }
-            if searching || !searchResult.isEmpty {
-                Section(searching ? "Searching..." : "\(searchResult.count) Results") {
-                    ForEach(searchResult) { item in
-                        NavigationLink(value: ProductDestination(archive: item, region: searchRegion)) {
-                            ArchivePreviewView(archive: item)
-                        }
-                    }
-                    .transition(.opacity)
-                }
-                .transition(.opacity)
-            }
-            if !searching, searchResult.isEmpty, !recentSearches.isEmpty {
-                Section("Recent Searches") {
-                    ForEach(recentSearches, id: \.self) { term in
-                        Button {
-                            searchKey = term
-                            search()
-                        } label: {
-                            Label(term, systemImage: "clock.arrow.circlepath")
-                        }
-                    }
-                    Button("Clear Recent Searches", role: .destructive) {
-                        recentSearchesRaw = ""
-                    }
-                }
-                .transition(.opacity)
-            }
-        }
-        .formStyle(.grouped)
-        .animation(.spring, value: searchError)
-        .animation(.spring, value: recentSearchesRaw)
-        .navigationDestination(for: ProductDestination.self) { dest in
-            ProductView(archive: dest.archive, region: dest.region, navigationPath: $navigationPath)
-        }
-        .navigationDestination(for: PackageManifest.self) { manifest in
-            PackageView(pkg: manifest)
-        }
-        .animation(.spring, value: searchResult)
-        .onAppear { consumePendingFocus() }
-        .onChange(of: searchFocus.pending) { _, isPending in
-            if isPending {
-                consumePendingFocus()
-            }
-        }
+    static func regionName(_ regionCode: String) -> String {
+        Locale.current.localizedString(forRegionCode: regionCode) ?? regionCode
     }
+
+    // MARK: - Focus
 
     /// Focuses the search field if a focus request is pending (e.g. after the
     /// ⌘F menu command on macOS), then clears the request.
@@ -186,6 +304,14 @@ struct SearchView: View {
         // view was already visible or is appearing for the first time.
         DispatchQueue.main.async { searchKeyFocused = true }
     }
+
+    /// Opening Search with nothing on screen goes straight to typing.
+    private func focusWhenIdle() {
+        guard searchResult.isEmpty, lastQuery == nil, searchKey.isEmpty, navigationPath.isEmpty else { return }
+        DispatchQueue.main.async { searchKeyFocused = true }
+    }
+
+    // MARK: - Recent searches
 
     private var recentSearches: [String] {
         recentSearchesRaw.split(separator: "\n").map(String.init)
@@ -200,50 +326,50 @@ struct SearchView: View {
         recentSearchesRaw = terms.prefix(recentSearchLimit).joined(separator: "\n")
     }
 
-    func buildPickView(for keys: [String], @ViewBuilder label: () -> some View) -> some View {
-        Picker(selection: $searchRegion) {
-            ForEach(keys, id: \.self) { key in
-                Text("\(key) - \(ApplePackage.Configuration.storeFrontValues[key] ?? String(localized: "Unknown"))")
-                    .tag(key)
-            }
-        } label: {
-            label()
-        }
+    private func forget(_ terms: [String]) {
+        recentSearchesRaw = recentSearches.filter { !terms.contains($0) }.joined(separator: "\n")
     }
 
+    // MARK: - Searching
+
     func search() {
+        let term = searchKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return }
         searchKeyFocused = false
         searching = true
         searchError = nil
-        logger.info("search: term=\(searchKey) region=\(searchRegion) type=\(searchType.rawValue)")
+        logger.info("search: term=\(term) region=\(searchRegion) type=\(searchType.rawValue)")
         let entityType = searchType
+        let region = searchRegion
         Task {
             do {
                 var result = try await ApplePackage.Searcher.search(
-                    term: searchKey,
-                    countryCode: searchRegion,
+                    term: term,
+                    countryCode: region,
                     limit: 32,
                     entityType: entityType,
                 )
                 if let app = try? await ApplePackage.Lookup.lookup(
-                    bundleID: searchKey,
-                    countryCode: searchRegion,
+                    bundleID: term,
+                    countryCode: region,
                     entityType: entityType,
                 ) {
                     result.insert(app, at: 0)
                 }
-                logger.info("search completed: \(result.count) results for term=\(searchKey)")
+                logger.info("search completed: \(result.count) results for term=\(term)")
                 await MainActor.run {
                     searching = false
                     searchResult = result.map { AppStore.AppPackage(software: $0, entityType: entityType) }
                     searchError = nil
-                    rememberSearch(searchKey)
+                    lastQuery = term
+                    rememberSearch(term)
                 }
             } catch {
-                logger.error("search failed: term=\(searchKey) error=\(error.localizedDescription)")
+                logger.error("search failed: term=\(term) error=\(error.localizedDescription)")
                 await MainActor.run {
                     searching = false
                     searchResult = []
+                    lastQuery = term
                     searchError = String(localized: "Search failed. Check the network and try again.")
                         + "\n" + String(localized: "Details: \(error.localizedDescription)")
                 }
@@ -257,64 +383,22 @@ struct ProductDestination: Hashable {
     let region: String
 }
 
-extension SearchView {
-    var legacyContent: some View {
+/// Binds the search field's focus where SwiftUI supports it (iOS 18+, macOS 15).
+private struct SearchFieldFocusBinding: ViewModifier {
+    var focused: FocusState<Bool>.Binding
+
+    func body(content: Content) -> some View {
         #if os(iOS)
-            // The field stays at the top of the page (below the title), not in
-            // the bottom bar; pulling the page down focuses it (iOS 18+).
-            content
-                .modifier(PullDownToSearch(focused: $searchKeyFocused))
-                .searchable(text: $searchKey, placement: .navigationBarDrawer(displayMode: .always), prompt: "Keyword")
-                .modifier(SearchFieldFocus18(focused: $searchKeyFocused))
-                .onSubmit(of: .search) { search() }
-                .navigationTitle("Search - \(searchRegion.uppercased())")
-                .toolbar { tools }
-        #else
-            content
-                .searchable(text: $searchKey, prompt: "Keyword") {}
-                .searchFocused($searchKeyFocused)
-                .onSubmit(of: .search) { search() }
-                .navigationTitle("Search - \(searchRegion.uppercased())")
-                .toolbar { tools }
-        #endif
-    }
-}
-
-#if os(iOS)
-    /// Binds the search field's focus where SwiftUI supports it (iOS 18+).
-    private struct SearchFieldFocus18: ViewModifier {
-        var focused: FocusState<Bool>.Binding
-
-        func body(content: Content) -> some View {
             if #available(iOS 18.0, *) {
                 content.searchFocused(focused)
             } else {
                 content
             }
-        }
+        #else
+            content.searchFocused(focused)
+        #endif
     }
-
-    /// Focuses the search field (bringing up the keyboard) when the results
-    /// list is pulled down past its top, like the iOS Home Screen search.
-    private struct PullDownToSearch: ViewModifier {
-        var focused: FocusState<Bool>.Binding
-        private let threshold: CGFloat = 70
-
-        func body(content: Content) -> some View {
-            if #available(iOS 18.0, *) {
-                content.onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.contentInsets.top < -threshold
-                } action: { _, pulledDown in
-                    if pulledDown {
-                        focused.wrappedValue = true
-                    }
-                }
-            } else {
-                content
-            }
-        }
-    }
-#endif
+}
 
 #if DEBUG
     private typealias AppPackages = [AppStore.AppPackage]
@@ -347,6 +431,17 @@ extension ApplePackage.EntityType {
             "ipad"
         case .appleTV:
             "appletv"
+        }
+    }
+
+    var displayName: String {
+        switch self {
+        case .iPhone:
+            "iPhone"
+        case .iPad:
+            "iPad"
+        case .appleTV:
+            "Apple TV"
         }
     }
 }
