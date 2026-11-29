@@ -3,10 +3,12 @@
 # Prints "<marketing version> <build number>" for the commit being built.
 #
 # MARKETING_VERSION in Configuration/Version.xcconfig sets major.minor and the
-# starting patch. Every commit after the one that last changed that line adds
-# one to the patch: the commit setting 4.3.0 builds as 4.3.0, the next as 4.3.1.
-# To start a new minor or major series, edit the line (e.g. 4.4.0); the count
-# restarts from that commit. The build number is the total commit count.
+# starting patch. Every commit on main after the one that last changed that
+# line adds one to the patch: the commit setting 4.3.0 builds as 4.3.0, the
+# next as 4.3.1. Commits are counted along first parents, so a merged pull
+# request adds one, not one per commit inside it. To start a new minor or major
+# series, edit the line (e.g. 4.4.0); the count restarts from that commit. The
+# build number is the first-parent commit count of the whole history.
 #
 # Needs full history (actions/checkout with fetch-depth: 0). A shallow clone is
 # deepened when possible; otherwise the base version is printed unchanged.
@@ -40,11 +42,11 @@ if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
         echo "[!] shallow clone could not be deepened; version may be too low" >&2
 fi
 
-anchor=$(git log -1 --format=%H -G'^MARKETING_VERSION' -- "$VERSION_FILE" || true)
+anchor=$(git log -1 --first-parent --format=%H -G'^MARKETING_VERSION' -- "$VERSION_FILE" || true)
 offset=0
 if [ -n "$anchor" ]; then
-    offset=$(git rev-list --count "$anchor..HEAD")
+    offset=$(git rev-list --count --first-parent "$anchor..HEAD")
 fi
-build=$(git rev-list --count HEAD)
+build=$(git rev-list --count --first-parent HEAD)
 
 echo "$major.$minor.$((patch + offset)) $build"

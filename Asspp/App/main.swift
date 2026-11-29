@@ -23,12 +23,14 @@ let logger = {
 APLogger.verbose = false
 APLogger.logger = Logger(label: "wiki.qaq.asspp.applepackage")
 
-let version = [
-    Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
-    Bundle.main.infoDictionary?["CFBundleVersion"] as? String,
-]
-.compactMap { $0 ?? "?" }
-.joined(separator: " ")
+// Shown on the welcome screen, e.g. "4.3.1 (234)". Both values come from
+// Configuration/Version.xcconfig, set per commit by Resources/Scripts/version.sh.
+let version = {
+    let info = Bundle.main.infoDictionary
+    let marketing = info?["CFBundleShortVersionString"] as? String ?? "?"
+    let build = info?["CFBundleVersion"] as? String ?? "?"
+    return "\(marketing) (\(build))"
+}()
 
 let bundleIdentifier = Bundle.main.bundleIdentifier!
 logger.info("Asspp \(bundleIdentifier) \(version) starting up...")

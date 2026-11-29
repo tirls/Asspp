@@ -45,7 +45,13 @@ A build phase script errors if this file is missing. The CI scripts generate a n
 
 ## Build Configuration
 
-xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → `Version.xcconfig`, plus `Developer.xcconfig` for signing. Version numbers are in `Configuration/Version.xcconfig` (single source of truth; the app target sets no `MARKETING_VERSION` of its own). CI builds pass `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` from `Resources/Scripts/version.sh`, which adds one to the patch per commit since that line last changed and uses the commit count as the build number.
+xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → `Version.xcconfig`, plus `Developer.xcconfig` for signing. Version numbers are in `Configuration/Version.xcconfig` (single source of truth; the app target sets no `MARKETING_VERSION` of its own). CI builds pass `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` from `Resources/Scripts/version.sh`, which adds one to the patch per first-parent commit on main since that line last changed and uses the first-parent commit count as the build number.
+
+## CI and Releases
+
+- `.github/workflows/build.yml` builds the iOS IPA (with the ipatool bridge) and the macOS zip on pushes, pull requests and `feat/**`. On a push to `main` it also publishes release `v<version>` with `Asspp.ipa`, `Asspp.zip` and `sidestore.json` (a SideStore/AltStore source written by `Resources/Scripts/sidestore.source.py` from the IPA's own Info.plist).
+- `.github/workflows/ipatool-update.yml` runs weekly, pushes `ipatool/<sha>` when ipatool's main moves, builds it through `build.yml` (`workflow_call`) and opens a pull request with the result.
+- `.github/workflows/download-checks.yml` runs `Resources/Scripts/check.downloads.sh`.
 
 ## Architecture
 

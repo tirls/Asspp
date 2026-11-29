@@ -1,83 +1,100 @@
-# 爱啪思道
+# Asspp
 
-**多账号、多地区 App Store 管理神器。**
+**多账号、多地区 App Store 管理工具。**
 
-Asspp 专为需要管理**多个 Apple ID** 和**跨区下载**的用户打造。你可以在不同国家的 App Store 之间无缝切换，随意浏览和下载应用，完全无需退出系统账号。
+Asspp 专为需要管理**多个 Apple ID**、**跨区下载**的用户打造：在不同国家和地区的 App Store 之间随时切换，浏览、下载应用，管理 IPA，完全不用退出系统账号。
 
 [English 🇺🇸](../../../README.md)
 
+> **关于这个分支。** 原项目 [Lakr233/Asspp](https://github.com/Lakr233/Asspp) 已于 2026-11-18 归档。起因是 App Store 从 2026-11-06 前后开始要求设备认证，原项目自带的商店客户端随之失效。本分支在 iOS 上改用 [ipatool](https://github.com/majd/ipatool) 的商店引擎完成登录、获取许可证和下载，让 Asspp 继续可用。每次推送 `main` 都会自动构建并发布。
+
 ![Preview](../../../Resources/Screenshots/Apptisan_Asspp.png)
 
-## ✨ 核心亮点
+## ✨ 核心功能
 
-- **🌍 全球商店漫游**：想看美区、日区还是国区的应用？一键切换，即刻浏览。告别繁琐的换区流程。
-- **👥 多账号无缝切换**：支持添加无限个 Apple ID。Asspp 会根据你浏览的商店区域，自动匹配对应的账号进行下载。
-- **📦 IPA 提取与管理**：直接从 Apple 服务器下载官方正版 IPA 文件，方便备份、存档或通过巨魔（TrollStore）安装。
-- **⏪ 历史版本回退**：轻松查询并下载 App 的旧版本，不再受制于强制更新。
-- **📱 双端原生体验**：同时支持 **iOS** 和 **macOS**，提供流畅的原生操作体验。
+- **🌍 全球商店漫游**：美区、日区、国区……一键切换，即刻浏览，不用再换系统账号。
+- **👥 多账号**：支持添加任意多个 Apple ID，按你浏览的商店地区自动使用对应账号。
+- **🎟 获取免费应用许可证**：为账号还没有拥有的免费应用获取许可证，包括自动接受更新后的 App Store 条款。
+- **📦 IPA 下载与管理**：直接从 Apple 服务器下载官方签名的 IPA，用于备份或侧载。
+- **⏪ 历史版本**：查询并下载应用的旧版本。
 
-## 📥 安装指南
+## 📥 安装（iOS）
 
-### iOS
+### 方式一：SideStore 源（推荐）
 
-#### 方案一：自动构建与签名（推荐）
+在 SideStore 里添加这个源（**源 → +**），然后从源里安装 Asspp。之后有新版本时，SideStore 会提示更新。
 
-Fork 本仓库并配置 GitHub Actions，使用你自己的开发者证书自动构建。这样你可以获得一个永久有效的 **OTA 安装链接**，且能自动跟随上游更新，无需电脑即可在手机上安装。
+```
+https://github.com/tirls/Asspp/releases/latest/download/sidestore.json
+```
 
-👉 **[详细配置指南](../../../Resources/Document/FORK_AUTOBUILD_GUIDE.md)** (英文)
+AltStore 也可以使用同一个源。
 
-#### 方案二：手动安装
+### 方式二：自己签名安装 IPA
 
-1.  前往 [Releases](https://github.com/Lakr233/Asspp/releases) 下载最新的 `.ipa` 文件。
-2.  使用你习惯的签名工具（如 SideStore, AltStore, TrollStore, 巨魔等）进行签名安装。
+1. 下载最新的 IPA：[Asspp.ipa](https://github.com/tirls/Asspp/releases/latest/download/Asspp.ipa)（所有版本见 [Releases](https://github.com/tirls/Asspp/releases)）。
+2. 用 SideStore、AltStore、TrollStore 或其他签名工具签名安装。IPA 未签名。
 
-### macOS
+### 首次使用
 
-1.  前往 [Releases](https://github.com/Lakr233/Asspp/releases) 下载最新的 `.zip` 文件。
-2.  解压并将 `Asspp.app` 拖入“应用程序”文件夹。
-3.  **首次运行与信任应用（推荐步骤）**：
-    1.  尝试双击打开应用；若出现“无法打开，因为无法确认开发者”或类似提示：
-        - 在 Finder 中定位到 `Asspp.app`，按住 **Control** 键并点击（或右键点击）应用图标，选择 **打开**，在弹窗中再次点击 **打开**。此操作会为该应用建立信任记录，通常只需执行一次。
-    2.  如果 Control+点击无效或仍受阻：
-        - 打开 **系统设置** -> **隐私与安全**（或“系统偏好设置 -> 安全性与隐私”旧版 macOS），在“通用/安全性”区域的底部查找被阻止的应用并点击 **仍要打开** 或 **允许**，可能需要输入管理员密码。
-    3.  建议从本仓库 Releases 下载并核验发布信息，确保来源可信后再按上述方法信任并打开应用。
+第一次登录时会下载大约 **175 MB** 的 Apple 组件，ipatool 需要它们来通过商店的设备认证。下载后会缓存起来，之后启动就不用再等。
 
-    > 说明：以上步骤是 macOS Gatekeeper 的标准处理方式，旨在保护系统安全。按照推荐流程操作可以最小化风险并确保应用能正常运行。
+## 🖥 macOS
+
+每个版本都会附带 macOS 包（`Asspp.zip`），但它**暂时没有 ipatool 引擎**，仍然使用原来的商店客户端，所以登录、获取许可证和下载在 macOS 上大概率会失败。请使用 iOS 版。
+
+如果仍想试用：解压后把 `Asspp.app` 移到“应用程序”。因为 app 没有公证，需要按住 Control 点击它并选择**打开**，或者在**系统设置 → 隐私与安全性**里允许它运行。
 
 ## 🛠 系统要求
 
-- **iOS**: iOS 17.0 或更高版本。
-- **macOS**: macOS 15.0 或更高版本。
-- **Apple ID**: 需要登录以访问 App Store API。
+- **iOS**：iOS 17.0 或更高版本。
+- **macOS**：macOS 15.0 或更高版本。
+- **Apple ID**：需要登录才能访问 App Store API。
+
+## ⚙️ 工作原理
+
+| 部分 | 由谁完成 |
+|---|---|
+| 登录、获取许可证、解析下载、历史版本 | ipatool。它以 Go 库的形式链接进 iOS app（`IPAToolBridge/`），在 Unicorn 模拟器里运行 Apple 自己的 AppleMediaServices 代码，生成商店要求的设备认证。 |
+| 搜索、应用信息查询 | 通过 ApplePackage 调用 Apple 公开的 iTunes Search / Lookup 接口，不需要账号，也不涉及设备认证。 |
+| 下载 IPA、断点续传、进度显示、把许可证（`sinf`）和元数据写入 IPA | Asspp 自己完成。 |
+
+详见 [IPATOOL_BRIDGE.md](../../../Resources/Document/IPATOOL_BRIDGE.md)（英文）。
+
+## 🔢 版本与发布
+
+- 版本号来自 `Configuration/Version.xcconfig`。`main` 上每多一个提交，patch 号加一（4.3.0、4.3.1……）；构建号是提交总数。欢迎页会同时显示两者，例如 `4.3.1 (170)`。
+- 每次推送 `main` 都会发布 `v<版本号>`，附带 `Asspp.ipa`、`Asspp.zip` 和 `sidestore.json`。
+- 每周有一个工作流检查 ipatool 是否有更新；有更新就开一个 PR 锁定新版本，并附上构建结果。
+
+### 分支
+
+| 分支 | 内容 |
+|---|---|
+| `main` | 本分支：ipatool 引擎，自动版本号与自动发布 |
+| `upstream-main` | 原版 Asspp 4.2.2，即 Lakr233 发布的最后一个版本，未作改动 |
 
 ## 🚨 特别声明
 
-Asspp 底层使用了与 `ipatool` 相同的通信协议。根据社区反馈与推测（未经官方证实），该协议此前经历过数次失效，其原因可能包括：
-1. 工具被大规模滥用触发了风控机制；
-2. 苹果修复了 iCloud 的相关安全漏洞并随之更改了协议；
-3. 苹果调整了前置网关，对流量分配与请求特征提出了更严格的要求。
-
-鉴于苹果对相关接口的管控日益严格，**若未来该协议再次失效，本项目可能将无法提供后续修复。**
+Asspp 使用的 App Store 协议与 `ipatool` 相同。Apple 已多次收紧这套协议，最近一次（2026 年 11 月的设备认证）让原版 Asspp 失效，本分支借助 ipatool 解决了这个问题。**如果 Apple 再次修改协议，本分支只能等 ipatool 修复之后才能跟进。**
 
 **⚠️ 重要安全提醒：**
-1. **妥善保管 GUID：** 请务必将您的设备 GUID 视同核心密码妥善保存，切勿泄露给他人。
-2. **切勿使用主力 Apple ID：** 强烈建议您使用备用账号登录本工具。若因使用本工具导致账号被苹果封禁，可能会引发设备被“激活锁”永久锁定的风险（尽管目前尚未出现此类极端案例，但我们无法提供任何安全保证）。
+1. **妥善保管 GUID：** 请把设备 GUID 当作密码一样保管，不要泄露给任何人。
+2. **不要使用主力 Apple ID：** 请使用备用账号。如果账号被 Apple 封禁，理论上可能导致无法解除的激活锁（目前没有确认的案例，但无法保证）。
 
 ## ⚠️ 免责声明
 
-本项目仅供学习和研究使用，与 Apple Inc. 无关。使用本软件产生的任何后果由用户自行承担。
+本项目仅供学习和研究使用，与 Apple Inc. 无关。使用后果由用户自行承担。
 
 ## 🥰 鸣谢
 
-- [ipatool](https://github.com/majd/ipatool)
-- [ipatool-ios](https://github.com/dlevi309/ipatool-ios)
-- [localhost.direct](https://get.localhost.direct/)
-
-_`ipatool-ios` 和 `localhost.direct` 已在当前项目中不再使用。_
+- Lakr Aream 的原项目 [Lakr233/Asspp](https://github.com/Lakr233/Asspp) 和 [ApplePackage](https://github.com/Lakr233/ApplePackage)
+- Majd Alfhaily 的 [ipatool](https://github.com/majd/ipatool)
+- [Unicorn](https://github.com/unicorn-engine/unicorn)（使用 [Naville/unicorn](https://github.com/Naville/unicorn) 的 TCI 解释器版本）
 
 ## 📄 许可证
 
-MIT License. 详见 [LICENSE](../../../LICENSE)。
+Asspp 使用 MIT 许可证，详见 [LICENSE](../../../LICENSE)。iOS 发布版本还链接了 ipatool（MIT）和 Unicorn（GPLv2）；这些构建的完整源码（包括 bridge 和构建脚本）都在本仓库中。
 
 ---
 

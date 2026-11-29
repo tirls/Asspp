@@ -2,47 +2,48 @@
 
 **The Ultimate Multi-Region App Store Manager.**
 
-Asspp is a powerful client designed for users who need to manage **multiple Apple IDs** across **different countries and regions**. Switch stores instantly, download apps from anywhere, and manage your IPA library—all without logging out of your device.
+Asspp is a client for people who manage **multiple Apple IDs** across **different countries and regions**. Switch stores instantly, download apps from anywhere, and manage your IPA library without logging out of your device.
 
 [简体中文 🇨🇳](./Resources/i18n/zh-Hans/README.md)
+
+> **About this fork.** The original [Lakr233/Asspp](https://github.com/Lakr233/Asspp) was archived on 2026-11-18, after the App Store started requiring device attestation (around 2026-11-06) and its own Store client stopped working. This fork keeps Asspp working on iOS by running sign-in, license acquisition and downloads through [ipatool](https://github.com/majd/ipatool)'s Store engine. Every push to `main` is built and released automatically.
 
 ![Preview](./Resources/Screenshots/Apptisan_Asspp.png)
 
 ## ✨ Why Asspp?
 
-- **🌍 Multi-Region Access**: Browse and search the US, Japan, China, or any other App Store region seamlessly. No more switching system accounts just to check an app.
-- **👥 Multi-Account Support**: Add unlimited Apple IDs. Asspp automatically uses the correct account for the store you are browsing.
+- **🌍 Multi-Region Access**: Browse and search the US, Japan, China, or any other App Store region. No more switching system accounts just to check an app.
+- **👥 Multi-Account Support**: Add unlimited Apple IDs. Asspp uses the right account for the store you are browsing.
+- **🎟 Free App Licenses**: Acquire licenses for free apps your account does not own yet, including accepting updated App Store terms.
 - **📦 IPA Management**: Download official, signed IPAs directly from Apple's servers for backup or sideloading.
-- **⏪ History Versions**: Need an older version of an app? Asspp makes it easy to find and download previous releases.
-- **📱 Cross-Platform**: Native experience on both **iOS** and **macOS**.
+- **⏪ History Versions**: Find and download previous releases of an app.
 
-## 📥 Installation
+## 📥 Installation (iOS)
 
-### iOS
+### Option 1: SideStore source (recommended)
 
-#### Option 1: Auto-Build & Sign (Recommended)
+Add this source in SideStore (**Sources → +**), then install Asspp from it. SideStore shows new versions as they are released.
 
-Fork this repository to automatically build and sign the app with your own developer certificate. This gives you a permanent **OTA installation link** that stays up-to-date with the latest changes.
+```
+https://github.com/tirls/Asspp/releases/latest/download/sidestore.json
+```
 
-👉 **[Setup Guide](./Resources/Document/FORK_AUTOBUILD_GUIDE.md)**
+AltStore accepts the same source.
 
-#### Option 2: Manual Install
+### Option 2: Install the IPA yourself
 
-1.  Download the latest `.ipa` from [Releases](https://github.com/Lakr233/Asspp/releases).
-2.  Sign and install using your preferred tool (e.g., SideStore, AltStore, TrollStore, or other signing service).
+1. Download the latest IPA: [Asspp.ipa](https://github.com/tirls/Asspp/releases/latest/download/Asspp.ipa) (all versions are on [Releases](https://github.com/tirls/Asspp/releases)).
+2. Sign and install it with SideStore, AltStore, TrollStore or another signing tool. The IPA is unsigned.
 
-### macOS
+### First launch
 
-1.  Download the latest `.zip` from [Releases](https://github.com/Lakr233/Asspp/releases).
-2.  Unzip and move `Asspp.app` to your Applications folder.
-3.  **First Run and Trusting the App (Recommended)**:
-    1.  Try double-clicking to open the app. If you see "App can’t be opened because the developer cannot be verified" or a similar message:
-        - In Finder, locate `Asspp.app`, **Control-click** (or right-click) the app and choose **Open**, then click **Open** again in the dialog. This will create a one-time trust exception for the app.
-    2.  If Control-clicking does not work or the app is still blocked:
-        - Open **System Settings** -> **Privacy & Security** (or System Preferences -> Security & Privacy on older macOS). In the General/Security section, look for the blocked app and click **Open Anyway** or **Allow**. You may need to enter an administrator password.
-    3.  Recommendation: Download from this repository's Releases and verify the release details to ensure the source is trusted before trusting and opening the app.
+The first sign-in downloads about **175 MB** of Apple components that ipatool needs to answer the Store's device checks. They are cached afterwards, so later launches start immediately.
 
-    > These steps follow macOS Gatekeeper practices and help minimize security risks while allowing you to run unsigned or self-signed apps.
+## 🖥 macOS
+
+A macOS build (`Asspp.zip`) is attached to every release, but it **does not include the ipatool engine** yet. It still uses the original Store client, so sign-in, licenses and downloads are likely to fail there. Use the iOS app.
+
+If you still want to try it: unzip, move `Asspp.app` to Applications, then Control-click it and choose **Open** (or allow it in **System Settings → Privacy & Security**), because the app is not notarized.
 
 ## 🛠 Requirements
 
@@ -50,18 +51,36 @@ Fork this repository to automatically build and sign the app with your own devel
 - **macOS**: macOS 15.0 or later.
 - **Apple ID**: Required to communicate with App Store APIs.
 
+## ⚙️ How it works
+
+| Part | Handled by |
+|---|---|
+| Sign-in, license acquisition, download resolution, version history | ipatool, linked into the iOS app as a Go library (`IPAToolBridge/`). ipatool runs Apple's own AppleMediaServices code in the Unicorn emulator to produce the Store's device attestation. |
+| Search and app lookup | Apple's public iTunes Search / Lookup API via ApplePackage. No account or device attestation is involved. |
+| Downloading the IPA, resuming, progress, writing licenses (`sinf`) and metadata into the IPA | Asspp itself. |
+
+Details: [IPATOOL_BRIDGE.md](./Resources/Document/IPATOOL_BRIDGE.md).
+
+## 🔢 Versions and releases
+
+- The version comes from `Configuration/Version.xcconfig`. Every new commit on `main` adds one to the patch number (4.3.0, 4.3.1, …), and the build number counts all commits. The welcome screen shows both, for example `4.3.1 (170)`.
+- Every push to `main` publishes a release `v<version>` with `Asspp.ipa`, `Asspp.zip` and `sidestore.json`.
+- A weekly workflow checks ipatool for updates and opens a pull request that pins the new revision, along with its build result.
+
+### Branches
+
+| Branch | Contents |
+|---|---|
+| `main` | This fork: ipatool engine, automatic versions and releases |
+| `upstream-main` | The original Asspp 4.2.2, unchanged, as last released by Lakr233 |
+
 ## 🚨 Special Notice
 
-Asspp utilizes the same underlying communication protocol as `ipatool`. According to community speculation (unverified), previous outages of this protocol were likely caused by:
-1. Widespread usage triggering Apple's risk control mechanisms.
-2. Protocol modifications following the patching of an iCloud security vulnerability.
-3. Adjustments to Apple's front-end gateways, which now enforce stricter traffic allocation and request validation.
-
-Given the increasingly strict management of these APIs, **if the protocol becomes invalid again in the future, this project may not be able to provide further fixes.**
+Asspp talks to the same App Store protocol as `ipatool`. Apple has tightened it several times; the latest change (device attestation, November 2026) broke the original Asspp and is handled here through ipatool. **If Apple changes the protocol again, this fork can only recover once ipatool does.**
 
 **⚠️ Important Security Warnings:**
-1. **Protect your GUID:** Please treat your device GUID as a highly sensitive password. Never share or leak it to anyone.
-2. **Do NOT use your primary Apple ID:** We strongly advise using a secondary or burner account with this tool. If your account is banned by Apple, it could potentially result in an unremovable Activation Lock on your device (while there are no confirmed cases of this happening yet, we cannot make any guarantees).
+1. **Protect your GUID:** Treat your device GUID as a highly sensitive password. Never share it.
+2. **Do NOT use your primary Apple ID:** Use a secondary account with this tool. If Apple bans the account, it could in theory lead to an Activation Lock you cannot remove (no confirmed cases, but there is no guarantee).
 
 ## ⚠️ Disclaimer
 
@@ -69,22 +88,14 @@ This project is for educational and research purposes only. It is not affiliated
 
 ## 🥰 Acknowledgments
 
-- [ipatool](https://github.com/majd/ipatool)
-- [ipatool-ios](https://github.com/dlevi309/ipatool-ios)
-- [localhost.direct](https://get.localhost.direct/)
-
-_`ipatool-ios` and `localhost.direct` are no longer used in the project._
+- [Lakr233/Asspp](https://github.com/Lakr233/Asspp) and [ApplePackage](https://github.com/Lakr233/ApplePackage) by Lakr Aream, the original project
+- [ipatool](https://github.com/majd/ipatool) by Majd Alfhaily
+- [Unicorn](https://github.com/unicorn-engine/unicorn) (TCI interpreter build from [Naville/unicorn](https://github.com/Naville/unicorn))
 
 ## 📄 License
 
-MIT License. See [LICENSE](./LICENSE) for details.
-
-## Sponsor
-
-[LookInside](https://lookinside-app.com/) helps you inspect a running iOS or macOS app UI from your Mac.
+Asspp is MIT licensed. See [LICENSE](./LICENSE). iOS release builds also link ipatool (MIT) and Unicorn (GPLv2); the complete source for those builds, including the bridge and build scripts, is in this repository.
 
 ---
 
 Copyright © 2025 Lakr Aream. All Rights Reserved.
-
-<img src="./Artworks/fable5.jpg" alt="Fable 5 Verified" width="240">

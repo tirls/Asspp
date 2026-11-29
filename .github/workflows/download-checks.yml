@@ -10,6 +10,6 @@ jobs:
   downloads:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check fallback, response validation and localization
         run: bash Resources/Scripts/check.downloads.sh
