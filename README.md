@@ -72,6 +72,10 @@ Builds that used the bundle ID `wiki.qaq.Asspp` (Asspp 4.3.1 and earlier) are a 
 4. Add your accounts again.
 5. In iOS, **Settings → General → VPN & Device Management**, remove the old **Asspp Local Installation CA** profile, then trust the new certificate as described above.
 
+### Updating from Asspp 4.3.7 or earlier
+
+Since 4.3.8 the install server's name is `localhost.tirls.cn`, so Asspp creates a new certificate. Install and trust it as described above (its name now includes the time, for example `Asspp Local CA 2026-11-30 09:41`), then remove the previous **Asspp Local CA** profile under **Settings → General → VPN & Device Management**. Accounts and downloads are kept.
+
 ## How it works
 
 | Part | Handled by |

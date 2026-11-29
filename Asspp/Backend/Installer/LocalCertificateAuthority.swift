@@ -118,8 +118,12 @@ enum LocalCertificateAuthority {
         let now = Date()
         let notAfter = now.addingTimeInterval(caLifetime)
 
-        let stamp = ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate])
-        let caName = "Asspp Local CA \(stamp)"
+        // Date and time, so a CA re-created on the same day (for example after
+        // the install server's host name changed) is told apart from the old one.
+        let stampFormatter = DateFormatter()
+        stampFormatter.locale = Locale(identifier: "en_US_POSIX")
+        stampFormatter.dateFormat = "yyyy-MM-dd HH:mm"
+        let caName = "Asspp Local CA \(stampFormatter.string(from: now))"
         let name = try DistinguishedName {
             CommonName(caName)
             OrganizationName("Asspp")
