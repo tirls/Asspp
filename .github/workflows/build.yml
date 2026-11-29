@@ -30,10 +30,6 @@ permissions:
 jobs:
   build-ios:
     runs-on: macos-26
-    env:
-      # Kept outside the checkout: the compile script starts with `git clean -fdx`.
-      ASSPP_IPATOOL_WORK: ${{ runner.temp }}/IPATool
-      ASSPP_SPM_DIR: ${{ runner.temp }}/SourcePackages
 
     steps:
       - name: Checkout
@@ -41,6 +37,13 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0 # Resources/Scripts/version.sh counts commits
+
+      # Kept outside the checkout: the compile script starts with `git clean -fdx`.
+      # (The runner context is not available in job-level env, hence this step.)
+      - name: Set cache directories
+        run: |
+          echo "ASSPP_IPATOOL_WORK=$RUNNER_TEMP/IPATool" >> "$GITHUB_ENV"
+          echo "ASSPP_SPM_DIR=$RUNNER_TEMP/SourcePackages" >> "$GITHUB_ENV"
 
       - name: Select newest non-beta Xcode
         id: xcode
