@@ -72,6 +72,12 @@ patch_function internal/sap/assets/http_range.go \
     "func (r *remoteFile) readRange(data []byte, offset int64) (int, error) {" \
     "func (r *remoteFile) readRangeDirect(data []byte, offset int64) (int, error) {"
 
+# The unicorn overlay keeps Unicorn's default translation buffer on iOS: the
+# 4 MB bound from ipatool e4b0aae crashes the TCI interpreter during sign-in.
+patch_function internal/sap/unicorn/engine_config.go \
+    "func configureEngine(engine *Engine) error {" \
+    "func configureEngineBounded(engine *Engine) error {"
+
 # Record why the preferred ent/download attempt fell back and what volumeStore
 # returned; ipatool otherwise swallows both before trying redownload.
 ENT_FALLBACK=$'\t\t\t\tif err == nil {\n\t\t\t\t\treturn res, resolvedPlatform, nil\n\t\t\t\t}\n'

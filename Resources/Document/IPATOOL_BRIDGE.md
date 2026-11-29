@@ -17,7 +17,8 @@ library instead of porting that code.
 | `IPAToolBridge/overlay/asspp/bridge/` | Copied into ipatool. cgo exports `AssppIPAToolCall`, `AssppIPAToolCancel`, `AssppIPAToolFree` (JSON in, JSON out). One ipatool session per account, state under Application Support. |
 | `Resources/Scripts/build.ipatool.sh` | Fetches the pinned ipatool and Unicorn revisions, builds Unicorn's TCI interpreter (AArch64 guest, no JIT) and the Go c-archive for `iphoneos`, and writes `Configuration/IPATool.generated.xcconfig`. |
 | `IPAToolBridge/overlay/pkg/appstore/appstore_asspp_storefronts.go` | Seeds ipatool v2.8.0's storefront table. Later ipatool requests `availableStoreFronts` through the emulated Store client, which returns non-200 on iOS and breaks redownload. |
-| `IPAToolBridge/overlay/internal/sap/assets/asspp_overlay.go` | Chunked (1 MB) restore-image reads, memoized `assets.Load`, first-use progress. `build.ipatool.sh` renames the wrapped ipatool functions and inserts two diagnostics in the download chain; it fails if those sources changed. |
+| `IPAToolBridge/overlay/internal/sap/assets/asspp_overlay.go` | Memoized `assets.Load`, first-use progress and the status Settings shows; transferred bytes are counted per HTTP range request (`readRange`). `build.ipatool.sh` renames the wrapped ipatool functions and inserts two diagnostics in the download chain; it fails if those sources changed. |
+| `IPAToolBridge/overlay/internal/sap/unicorn/asspp_overlay.go` | Keeps Unicorn's default translation buffer on iOS. ipatool e4b0aae bounds it to 4 MB everywhere; with Asspp's TCI interpreter that crashed the first sign-in (SIGSEGV in `Engine.StartBounded` during ADI provisioning). |
 | `Asspp/Backend/AppStore/IPATool.swift` | Swift wrapper. Compiled against the bridge only when `ASSPP_IPATOOL` is defined by the generated xcconfig. |
 
 Builds without the bridge (simulator, macOS, or a checkout where the script did not run) keep
