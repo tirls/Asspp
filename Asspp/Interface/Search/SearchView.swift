@@ -69,6 +69,7 @@ struct SearchView: View {
 
     private var page: some View {
         list
+            .modifier(PullDownToSearch(focused: $searchKeyFocused))
             .searchable(text: $searchKey, placement: searchFieldPlacement, prompt: "App name or Bundle ID")
             .searchSuggestions { suggestions }
             .modifier(SearchFieldFocusBinding(focused: $searchKeyFocused))
@@ -88,10 +89,7 @@ struct SearchView: View {
             .navigationDestination(for: PackageManifest.self) { manifest in
                 PackageView(pkg: manifest)
             }
-            .onAppear {
-                consumePendingFocus()
-                focusWhenIdle()
-            }
+            .onAppear { consumePendingFocus() }
             .onChange(of: searchFocus.pending) { _, isPending in
                 if isPending {
                     consumePendingFocus()
@@ -305,12 +303,6 @@ struct SearchView: View {
         DispatchQueue.main.async { searchKeyFocused = true }
     }
 
-    /// Opening Search with nothing on screen goes straight to typing.
-    private func focusWhenIdle() {
-        guard searchResult.isEmpty, lastQuery == nil, searchKey.isEmpty, navigationPath.isEmpty else { return }
-        DispatchQueue.main.async { searchKeyFocused = true }
-    }
-
     // MARK: - Recent searches
 
     private var recentSearches: [String] {
@@ -381,6 +373,43 @@ struct SearchView: View {
 struct ProductDestination: Hashable {
     let archive: AppStore.AppPackage
     let region: String
+}
+
+/// Pull the list down past its top and let go to start typing, like the search
+/// on the iOS Home Screen. A light tap marks the point where releasing will
+/// focus the field; pushing back above it before letting go cancels. Focus is
+/// set on release, not mid-drag, so the keyboard does not jump in under the
+/// finger. iOS 18 and later (scroll geometry and phase callbacks).
+private struct PullDownToSearch: ViewModifier {
+    var focused: FocusState<Bool>.Binding
+    @State private var armed = false
+    private let threshold: CGFloat = 64
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+            if #available(iOS 18.0, *) {
+                content
+                    .onScrollGeometryChange(for: Bool.self) { geometry in
+                        geometry.contentOffset.y + geometry.contentInsets.top < -threshold
+                    } action: { _, pulledFarEnough in
+                        armed = pulledFarEnough
+                    }
+                    .onScrollPhaseChange { oldPhase, newPhase in
+                        guard oldPhase == .interacting, newPhase != .interacting else { return }
+                        if armed {
+                            focused.wrappedValue = true
+                        }
+                    }
+                    .sensoryFeedback(.impact(weight: .light), trigger: armed) { wasArmed, isArmed in
+                        !wasArmed && isArmed
+                    }
+            } else {
+                content
+            }
+        #else
+            content
+        #endif
+    }
 }
 
 /// Binds the search field's focus where SwiftUI supports it (iOS 18+, macOS 15).
