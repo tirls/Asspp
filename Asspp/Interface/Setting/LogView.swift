@@ -12,15 +12,30 @@ struct LogView: View {
 
     @State private var messages: [String] = []
     @State private var unlocked = false
+    /// The previous launch's log survives a crash; see LogManager.
+    @State private var showsLastSession = false
 
     private func fill() {
-        messages = LogManager.shared.getMessages()
+        messages = showsLastSession
+            ? LogManager.shared.previousSession()
+            : LogManager.shared.getMessages()
     }
 
     var body: some View {
         ZStack {
             if unlocked {
                 List {
+                    Picker("Session", selection: $showsLastSession) {
+                        Text("This Session").tag(false)
+                        Text("Last Session").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowSeparator(.hidden)
+
+                    if messages.isEmpty {
+                        Text(showsLastSession ? "No log from the last session." : "No log yet.")
+                            .foregroundStyle(.secondary)
+                    }
                     ForEach(Array(messages.enumerated()), id: \.offset) { _, line in
                         Text(line)
                             .font(.system(.footnote, design: .monospaced))
@@ -31,7 +46,14 @@ struct LogView: View {
                 .transition(.opacity)
                 .formStyle(.grouped)
                 .listStyle(.plain)
+                .onChange(of: showsLastSession) { _, _ in fill() }
                 .toolbar {
+                    ToolbarItem(placement: .automatic) {
+                        ShareLink(item: messages.joined(separator: "\n\n")) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .disabled(messages.isEmpty)
+                    }
                     ToolbarItem(placement: .automatic) {
                         Button(action: { fill() }) {
                             Image(systemName: "arrow.clockwise")

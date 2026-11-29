@@ -2,7 +2,7 @@
 //  AppleComponents.swift
 //  Asspp
 //
-//  The Apple components (about 175 MB transferred, about 78 MB on disk) that
+//  The Apple components (several hundred MB transferred, about 78 MB on disk) that
 //  ipatool's Store engine downloads on first use. Views that show their state
 //  call beginObserving()/endObserving(); the status is polled once a second
 //  only while at least one of them is visible or a download runs.

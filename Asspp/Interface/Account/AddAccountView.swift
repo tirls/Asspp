@@ -131,7 +131,7 @@ struct AddAccountView: View {
                             Text("Downloading the Apple components needed for the first sign-in. Keep Asspp open.")
                             AppleComponentsProgress(status: status, bytesPerSecond: components.bytesPerSecond)
                         } else if components.status?.cached != true {
-                            Text("The first sign-in downloads about 175 MB of Apple components and can take a long time. Keep Asspp open.")
+                            Text("The first sign-in downloads several hundred MB of Apple components and can take a long time. Keep Asspp open.")
                         } else {
                             Text("Signing in…")
                         }

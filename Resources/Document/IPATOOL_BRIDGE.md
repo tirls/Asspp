@@ -36,7 +36,7 @@ asks for). `compile.release.mobile.ci.sh` runs it automatically; set `ASSPP_IPAT
 
 - Sign-in uses ipatool's native flow, including Store device provisioning. Accounts saved by
   older versions have no ipatool session and must sign in again before downloading.
-- The first Store operation downloads and verifies about 175 MB of Apple components from
+- The first Store operation downloads and verifies the Apple components (several hundred MB transferred) from
   Apple's CDN (ranges of the macOS 27.0.1 restore image) into `Library/Caches/ipatool`.
   Nothing from Apple is bundled with the app.
 - All guest code runs in Unicorn's TCI interpreter because iOS forbids JIT for sideloaded

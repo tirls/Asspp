@@ -2730,22 +2730,6 @@
         }
       }
     },
-    "The first sign-in downloads about 175 MB of Apple components and can take a long time. Keep Asspp open." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The first sign-in downloads about 175 MB of Apple components and can take a long time. Keep Asspp open."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "首次登录需要下载约 175 MB 的 Apple 组件，可能需要较长时间。请保持 Asspp 在前台运行。"
-          }
-        }
-      }
-    },
     "The package can be installed later from the Downloads page." : {
       "localizations" : {
         "en" : {
@@ -3365,22 +3349,6 @@
         }
       }
     },
-    "Downloading the Apple components failed. Check the network and try again; the first use downloads about 175 MB." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloading the Apple components failed. Check the network and try again; the first use downloads about 175 MB."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple 组件下载失败。请检查网络后重试；首次使用需要下载约 175 MB。"
-          }
-        }
-      }
-    },
     "The network connection failed or timed out. Check the network and try again." : {
       "localizations" : {
         "en" : {
@@ -3541,22 +3509,6 @@
         }
       }
     },
-    "%@ of about %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ of about %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 约 %@"
-          }
-        }
-      }
-    },
     "%@/s" : {
       "localizations" : {
         "en" : {
@@ -3633,22 +3585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 组件"
-          }
-        }
-      }
-    },
-    "ipatool needs these Apple components to pass the App Store's device checks. They download once (about 175 MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ipatool needs these Apple components to pass the App Store's device checks. They download once (about 175 MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ipatool 需要这些 Apple 组件来通过 App Store 的设备认证。它们会在首次登录时下载一次（约 175 MB）；也可以在这里连着 Wi-Fi 提前下载，省去登录时的等待。存储空间不足时 iOS 可能会清除它们，需要时会自动重新下载。"
           }
         }
       }
@@ -3825,6 +3761,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安装 app 需要授予本地网络权限。要在本机安装，请点“安装证书”，在 iOS 设置中安装下载的描述文件，然后在 设置 → 通用 → 关于本机 → 证书信任设置 中打开这个证书的完全信任。这个证书是在本机上生成的，只对 %@ 有效。"
+          }
+        }
+      }
+    },
+    "Downloaded %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载 %@"
+          }
+        }
+      }
+    },
+    "Session" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会话"
+          }
+        }
+      }
+    },
+    "This Session" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Session"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次运行"
+          }
+        }
+      }
+    },
+    "Last Session" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last Session"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次运行"
+          }
+        }
+      }
+    },
+    "No log from the last session." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No log from the last session."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有上次运行的日志。"
+          }
+        }
+      }
+    },
+    "No log yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No log yet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无日志。"
+          }
+        }
+      }
+    },
+    "Downloading the Apple components failed. Check the network and try again; the first use downloads several hundred MB." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the Apple components failed. Check the network and try again; the first use downloads several hundred MB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 组件下载失败。请检查网络后重试；首次使用需要下载几百 MB。"
+          }
+        }
+      }
+    },
+    "The first sign-in downloads several hundred MB of Apple components and can take a long time. Keep Asspp open." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first sign-in downloads several hundred MB of Apple components and can take a long time. Keep Asspp open."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首次登录会下载几百 MB 的 Apple 组件，可能需要较长时间，请保持 Asspp 处于打开状态。"
+          }
+        }
+      }
+    },
+    "ipatool needs these Apple components to pass the App Store's device checks. They download once (several hundred MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ipatool needs these Apple components to pass the App Store's device checks. They download once (several hundred MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ipatool 需要这些 Apple 组件来通过 App Store 的设备认证。它们会在首次登录时下载一次（几百 MB）；也可以在这里连着 Wi-Fi 提前下载，省去登录时的等待。存储空间不足时 iOS 可能会清除它们，需要时会自动重新下载。"
           }
         }
       }

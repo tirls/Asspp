@@ -5,14 +5,15 @@
 
 import SwiftUI
 
-/// Progress bar for the first-time download of the Apple components.
+/// Progress of the first-time download of the Apple components. The total is
+/// not known in advance, so it shows the amount transferred and the speed.
 struct AppleComponentsProgress: View {
     let status: IPATool.AssetsStatus
     let bytesPerSecond: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ProgressView(value: status.fetched > 0 ? status.fraction : nil)
+        HStack(spacing: 8) {
+            ProgressView()
             Text(detail)
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
@@ -20,12 +21,10 @@ struct AppleComponentsProgress: View {
     }
 
     private var detail: String {
-        let fetched = Self.bytes(status.fetched)
-        let expected = Self.bytes(status.expected)
         guard status.fetched > 0 else {
             return String(localized: "Preparing Apple components…")
         }
-        var text = String(localized: "\(fetched) of about \(expected)")
+        var text = String(localized: "Downloaded \(Self.bytes(status.fetched))")
         if bytesPerSecond > 0 {
             text += " · " + String(localized: "\(Self.bytes(Int64(bytesPerSecond)))/s")
         }
@@ -68,7 +67,7 @@ struct AppleComponentsSection: View {
         } header: {
             Text("Apple Components")
         } footer: {
-            Text("ipatool needs these Apple components to pass the App Store's device checks. They download once (about 175 MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed.")
+            Text("ipatool needs these Apple components to pass the App Store's device checks. They download once (several hundred MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed.")
         }
         .onAppear { model.beginObserving() }
         .onDisappear { model.endObserving() }

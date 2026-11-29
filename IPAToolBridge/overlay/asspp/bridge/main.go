@@ -16,6 +16,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 	"sync"
@@ -43,10 +44,15 @@ var (
 // logf records diagnostics for the app's log viewer. Callers pass operation
 // names, durations and progress only, never account data or Apple replies.
 func logf(format string, arguments ...interface{}) {
+	line := fmt.Sprintf(format, arguments...)
+	// Also written to stderr at once: Asspp saves stderr to a file, so the
+	// last lines before a crash survive even if the app never drains them.
+	fmt.Fprintln(os.Stderr, "[ipatool]", line)
+
 	logMu.Lock()
 	defer logMu.Unlock()
 
-	logLines = append(logLines, fmt.Sprintf(format, arguments...))
+	logLines = append(logLines, line)
 	if len(logLines) > logLimit {
 		logLines = logLines[len(logLines)-logLimit:]
 	}

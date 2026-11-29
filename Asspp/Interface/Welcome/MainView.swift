@@ -173,8 +173,9 @@ struct MainView: View {
         }
     }
 #else
-    /// iOS tabs. There is no Home tab: the app opens on Search, and the version
-    /// is shown in Settings → About.
+    /// iOS tabs. There is no Home tab: the app opens on Accounts, and the
+    /// version is shown in Settings → About. Search is an ordinary tab (not the
+    /// iOS 26 search role), so its field sits at the top of the Search page.
     enum MainTab: Hashable {
         case accounts
         case search
@@ -184,7 +185,7 @@ struct MainView: View {
 
     private struct LegacyTabMainView: View {
         @State var dvm = Downloads.this
-        @State private var selection = MainTab.search
+        @State private var selection = MainTab.accounts
 
         var body: some View {
             TabView(selection: $selection) {
@@ -210,20 +211,17 @@ struct MainView: View {
     @available(iOS 18.0, *)
     struct NewMainView: View {
         @State var dvm = Downloads.this
-        @State private var selection = MainTab.search
+        @State private var selection = MainTab.accounts
 
         var body: some View {
             TabView(selection: $selection) {
                 Tab("Accounts", systemImage: "person", value: MainTab.accounts) { AccountView() }
-                Tab(value: MainTab.search, role: .search) {
-                    SearchView()
-                }
+                Tab("Search", systemImage: "magnifyingglass", value: MainTab.search) { SearchView() }
                 Tab("Downloads", systemImage: "arrow.down.circle", value: MainTab.downloads) { DownloadView() }
                     .badge(dvm.runningTaskCount)
                 Tab("Settings", systemImage: "gear", value: MainTab.settings) { SettingView() }
             }
             .neverMinimizeTab()
-            .activateSearchWhenSearchTabSelected()
             .sidebarAdaptableTabView()
         }
     }

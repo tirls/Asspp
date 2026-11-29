@@ -1,21 +1,18 @@
 // Asspp overlay: copied into ipatool's internal/sap/assets by
 // Resources/Scripts/build.ipatool.sh, which renames the original Load to
-// loadUncached and remoteFile.ReadAt to readAtDirect.
+// loadUncached and remoteFile.readRange to readRangeDirect.
 //
-// On a phone, ipatool's restore-image reader is dominated by round trips:
-// every ReadAt is one HTTP range request, and the 33 MB deflated kernel
-// collection is read through a 4 KB bufio buffer (about 8,000 requests).
-// Aligned 1 MB chunks turn those into a few dozen requests. Load is also
-// memoized, because every Store request otherwise re-reads and re-hashes
-// about 175 MB from the cache directory.
+// It adds what Asspp's UI needs on top of ipatool's own reader: progress
+// reporting (bytes actually transferred, counted at the HTTP range request),
+// a status snapshot for the settings screen, and a memoized Load. ipatool
+// already does read-ahead and caching for the restore image, so the overlay
+// no longer changes how data is read.
 
 package assets
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sync"
@@ -23,16 +20,9 @@ import (
 	"time"
 )
 
-const (
-	remoteChunkSize   = 1 << 20
-	remoteChunkLimit  = 24
-	progressReportRaw = 16 << 20
-
-	// AssppExpectedDownload is the approximate transfer of a first-time Load.
-	// The exact amount depends on the pinned restore image; Load logs the
-	// real total so this estimate can be corrected.
-	AssppExpectedDownload = 175 << 20
-)
+// progressReportStep is how often (in transferred bytes) a progress line is
+// logged during a first-time download.
+const progressReportStep = 32 << 20
 
 var (
 	progressMu      sync.RWMutex
@@ -41,14 +31,33 @@ var (
 	loadMu sync.Mutex
 	loaded *Bundle
 
-	remoteCaches sync.Map // *remoteFile -> *remoteChunks
-
 	// Read without loadMu so a status query never waits for a running Load.
 	statusFetched     atomic.Int64
+	statusRequests    atomic.Int64
+	statusReported    atomic.Int64
+	statusStarted     atomic.Int64 // unix nanoseconds of the running Load
 	statusDownloading atomic.Bool
 	statusLoaded      atomic.Bool
 	statusFailure     atomic.Value // string
 )
+
+// SetProgressHandler receives human-readable progress for the first-time
+// download of Apple components. Messages never contain account data.
+func SetProgressHandler(handler func(string)) {
+	progressMu.Lock()
+	progressHandler = handler
+	progressMu.Unlock()
+}
+
+func report(format string, arguments ...interface{}) {
+	progressMu.RLock()
+	handler := progressHandler
+	progressMu.RUnlock()
+
+	if handler != nil {
+		handler(fmt.Sprintf(format, arguments...))
+	}
+}
 
 // AssppStatus describes the Apple components for Asspp's settings screen.
 type AssppStatus struct {
@@ -56,7 +65,6 @@ type AssppStatus struct {
 	Loaded      bool   `json:"loaded"`      // verified and in memory in this process
 	Downloading bool   `json:"downloading"` // a Load is transferring data now
 	Fetched     int64  `json:"fetched"`     // bytes transferred by the current or last Load
-	Expected    int64  `json:"expected"`    // estimated bytes of a first-time Load
 	CacheBytes  int64  `json:"cacheBytes"`  // size of the cached files on disk
 	Error       string `json:"error,omitempty"`
 }
@@ -68,7 +76,6 @@ func AssppStatusSnapshot() AssppStatus {
 		Loaded:      statusLoaded.Load(),
 		Downloading: statusDownloading.Load(),
 		Fetched:     statusFetched.Load(),
-		Expected:    AssppExpectedDownload,
 	}
 	if failure, ok := statusFailure.Load().(string); ok {
 		status.Error = failure
@@ -90,24 +97,6 @@ func AssppStatusSnapshot() AssppStatus {
 	return status
 }
 
-// SetProgressHandler receives human-readable progress for the first-time
-// download of Apple components. Messages never contain account data.
-func SetProgressHandler(handler func(string)) {
-	progressMu.Lock()
-	progressHandler = handler
-	progressMu.Unlock()
-}
-
-func report(format string, arguments ...interface{}) {
-	progressMu.RLock()
-	handler := progressHandler
-	progressMu.RUnlock()
-
-	if handler != nil {
-		handler(fmt.Sprintf(format, arguments...))
-	}
-}
-
 // Load returns the verified Apple components, downloading them on first use.
 func Load(ctx context.Context) (Bundle, error) {
 	loadMu.Lock()
@@ -119,27 +108,30 @@ func Load(ctx context.Context) (Bundle, error) {
 
 	started := time.Now()
 	statusFetched.Store(0)
+	statusRequests.Store(0)
+	statusReported.Store(0)
+	statusStarted.Store(started.UnixNano())
 	statusFailure.Store("")
-	report("Preparing Apple components (first use downloads about %d MB)", AssppExpectedDownload>>20)
+	report("Preparing Apple components")
 
 	bundle, err := loadUncached(ctx)
 	statusDownloading.Store(false)
 
-	remoteCaches.Range(func(key, _ interface{}) bool {
-		remoteCaches.Delete(key)
-
-		return true
-	})
-
+	transferred := statusFetched.Load()
 	if err != nil {
 		statusFailure.Store(err.Error())
-		report("Apple components failed after %s: %v", time.Since(started).Round(time.Second), err)
+		report("Apple components failed after %s (%d MB in %d requests): %v",
+			time.Since(started).Round(time.Second), transferred>>20, statusRequests.Load(), err)
 
 		return Bundle{}, err
 	}
 
-	report("Apple components ready in %s (%d MB transferred)",
-		time.Since(started).Round(time.Second), statusFetched.Load()>>20)
+	if transferred > 0 {
+		report("Apple components ready in %s (%d MB in %d requests)",
+			time.Since(started).Round(time.Second), transferred>>20, statusRequests.Load())
+	} else {
+		report("Apple components loaded from cache in %s", time.Since(started).Round(time.Second))
+	}
 
 	loaded = &bundle
 	statusLoaded.Store(true)
@@ -147,115 +139,22 @@ func Load(ctx context.Context) (Bundle, error) {
 	return bundle, nil
 }
 
-type remoteChunks struct {
-	mu       sync.Mutex
-	chunks   map[int64][]byte
-	order    []int64
-	fetched  int64
-	requests int64
-	reported int64
-	started  time.Time
-}
-
-func chunksFor(file *remoteFile) *remoteChunks {
-	created := &remoteChunks{chunks: map[int64][]byte{}, started: time.Now()}
-	actual, _ := remoteCaches.LoadOrStore(file, created)
-
-	return actual.(*remoteChunks)
-}
-
-func (c *remoteChunks) account(count int) {
-	c.fetched += int64(count)
-	c.requests++
-	statusFetched.Add(int64(count))
-	statusDownloading.Store(true)
-
-	if c.fetched-c.reported >= progressReportRaw {
-		c.reported = c.fetched
-		report("Downloading Apple components: %d MB in %d requests (%s)",
-			c.fetched>>20, c.requests, time.Since(c.started).Round(time.Second))
-	}
-}
-
-func (c *remoteChunks) chunk(file *remoteFile, index int64) ([]byte, error) {
-	if data, ok := c.chunks[index]; ok {
-		return data, nil
-	}
-
-	start := index * remoteChunkSize
-	size := min(int64(remoteChunkSize), file.size-start)
-	data := make([]byte, size)
-
-	count, err := file.readAtDirect(data, start)
-	c.account(count)
-
-	if err != nil && !(errors.Is(err, io.EOF) && int64(count) == size) {
-		return nil, err
-	}
-
-	if len(c.order) == remoteChunkLimit {
-		delete(c.chunks, c.order[0])
-		c.order = c.order[1:]
-	}
-
-	c.chunks[index] = data
-	c.order = append(c.order, index)
-
-	return data, nil
-}
-
-// ReadAt serves small reads from aligned chunks and passes large reads through.
-func (r *remoteFile) ReadAt(data []byte, offset int64) (int, error) {
-	if len(data) == 0 {
-		return 0, nil
-	}
-
-	if offset < 0 {
-		return 0, errors.New("negative remote image offset")
-	}
-
-	if offset >= r.size {
-		return 0, io.EOF
-	}
-
-	cache := chunksFor(r)
-
-	cache.mu.Lock()
-	defer cache.mu.Unlock()
-
-	if len(data) >= remoteChunkSize {
-		count, err := r.readAtDirect(data, offset)
-		cache.account(count)
-
+// readRange counts every byte ipatool transfers from the restore image.
+func (r *remoteFile) readRange(data []byte, offset int64) (int, error) {
+	count, err := r.readRangeDirect(data, offset)
+	if count <= 0 {
 		return count, err
 	}
 
-	wanted := int64(len(data))
-	if remaining := r.size - offset; wanted > remaining {
-		wanted = remaining
+	total := statusFetched.Add(int64(count))
+	statusRequests.Add(1)
+	statusDownloading.Store(true)
+
+	if reported := statusReported.Load(); total-reported >= progressReportStep &&
+		statusReported.CompareAndSwap(reported, total) {
+		elapsed := time.Since(time.Unix(0, statusStarted.Load())).Round(time.Second)
+		report("Downloading Apple components: %d MB in %d requests (%s)", total>>20, statusRequests.Load(), elapsed)
 	}
 
-	written := int64(0)
-	for written < wanted {
-		position := offset + written
-		index := position / remoteChunkSize
-
-		chunk, err := cache.chunk(r, index)
-		if err != nil {
-			return int(written), err
-		}
-
-		inside := position - index*remoteChunkSize
-		if inside >= int64(len(chunk)) {
-			return int(written), io.ErrUnexpectedEOF
-		}
-
-		written += int64(copy(data[written:wanted], chunk[inside:]))
-	}
-
-	if wanted != int64(len(data)) {
-		return int(written), io.EOF
-	}
-
-	return int(written), nil
+	return count, err
 }

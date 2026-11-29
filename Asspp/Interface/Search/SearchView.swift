@@ -52,19 +52,9 @@ struct SearchView: View {
     }
 
     var body: some View {
-        #if os(iOS)
-            NavigationStack(path: $navigationPath) {
-                if #available(iOS 26.0, *) {
-                    modernContent
-                } else {
-                    legacyContent
-                }
-            }
-        #else
-            NavigationStack(path: $navigationPath) {
-                legacyContent
-            }
-        #endif
+        NavigationStack(path: $navigationPath) {
+            legacyContent
+        }
     }
 
     var searchTypePicker: some View {
@@ -269,70 +259,58 @@ struct ProductDestination: Hashable {
 
 extension SearchView {
     var legacyContent: some View {
-        content
-            .searchable(text: $searchKey, prompt: "Keyword") {}
-        #if os(macOS)
-            .searchFocused($searchKeyFocused)
+        #if os(iOS)
+            // The field stays at the top of the page (below the title), not in
+            // the bottom bar; pulling the page down focuses it (iOS 18+).
+            content
+                .modifier(PullDownToSearch(focused: $searchKeyFocused))
+                .searchable(text: $searchKey, placement: .navigationBarDrawer(displayMode: .always), prompt: "Keyword")
+                .modifier(SearchFieldFocus18(focused: $searchKeyFocused))
+                .onSubmit(of: .search) { search() }
+                .navigationTitle("Search - \(searchRegion.uppercased())")
+                .toolbar { tools }
+        #else
+            content
+                .searchable(text: $searchKey, prompt: "Keyword") {}
+                .searchFocused($searchKeyFocused)
+                .onSubmit(of: .search) { search() }
+                .navigationTitle("Search - \(searchRegion.uppercased())")
+                .toolbar { tools }
         #endif
-            .onSubmit(of: .search) { search() }
-            .navigationTitle("Search - \(searchRegion.uppercased())")
-            .toolbar { tools }
     }
 }
 
-// MARK: - Liquid Glass
-
 #if os(iOS)
-    @available(iOS 26.0, *)
-    extension SearchView {
-        var modernContent: some View {
-            content
-                .searchable(text: $searchKey, placement: searchablePlacement, prompt: "Keyword")
-                .onSubmit(of: .search) { search() }
-                .toolbarVisibility(navigationBarVisibility, for: .navigationBar)
-                .navigationTitle(Text("Search - \(searchRegion.uppercased())"))
-                .toolbar {
-                    if navigationBarVisibility != .hidden {
-                        tools
-                    }
-                }
-                .safeAreaBar(edge: .top) {
-                    if navigationBarVisibility == .hidden {
-                        HStack {
-                            Menu {
-                                searchTypePicker
-                            } label: {
-                                Label(searchType.rawValue, systemImage: searchType.iconName)
-                            }
-                            .buttonStyle(.glass)
+    /// Binds the search field's focus where SwiftUI supports it (iOS 18+).
+    private struct SearchFieldFocus18: ViewModifier {
+        var focused: FocusState<Bool>.Binding
 
-                            Spacer()
-
-                            searchRegionView()
-                                .buttonStyle(.glass)
-                        }
-                        .padding([.bottom, .horizontal])
-                    }
-                }
-                .animation(.spring, value: searchResult)
-                .animation(.spring, value: searching)
-        }
-
-        var navigationBarVisibility: Visibility {
-            switch horizontalSizeClass {
-            case .compact:
-                .hidden
-            default:
-                .automatic
+        func body(content: Content) -> some View {
+            if #available(iOS 18.0, *) {
+                content.searchFocused(focused)
+            } else {
+                content
             }
         }
+    }
 
-        var searchablePlacement: SearchFieldPlacement {
-            switch horizontalSizeClass {
-            case .compact:
-                .automatic
-            default:
-                .toolbar
+    /// Focuses the search field (bringing up the keyboard) when the results
+    /// list is pulled down past its top, like the iOS Home Screen search.
+    private struct PullDownToSearch: ViewModifier {
+        var focused: FocusState<Bool>.Binding
+        private let threshold: CGFloat = 70
+
+        func body(content: Content) -> some View {
+            if #available(iOS 18.0, *) {
+                content.onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top < -threshold
+                } action: { _, pulledDown in
+                    if pulledDown {
+                        focused.wrappedValue = true
+                    }
+                }
+            } else {
+                content
             }
         }
     }

@@ -10,6 +10,10 @@ import Digger
 import Logging
 import SwiftUI
 
+// Before anything logs: keep the previous session's log (to read after a crash)
+// and capture stderr, where the Go and Swift runtimes report fatal errors.
+LogManager.startSession()
+
 LoggingSystem.bootstrap { label in
     LogManagerHandler(label: label)
 }

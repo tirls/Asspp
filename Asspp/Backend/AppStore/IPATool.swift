@@ -99,7 +99,7 @@ enum IPAToolError: LocalizedError, Equatable {
         } else if contains("paid apps") {
             summary = String(localized: "Only free apps can be licensed here. Buy paid apps in the App Store first.")
         } else if contains("sap assets", "apple components", "remote image", "restore image") {
-            summary = String(localized: "Downloading the Apple components failed. Check the network and try again; the first use downloads about 175 MB.")
+            summary = String(localized: "Downloading the Apple components failed. Check the network and try again; the first use downloads several hundred MB.")
         } else if contains("deadline exceeded", "timeout", "timed out", "connection reset", "connection refused",
                            "no such host", "network is unreachable", "tls handshake", "broken pipe", "unexpected eof")
         {
@@ -217,16 +217,11 @@ enum IPATool {
         var cached: Bool
         var loaded: Bool
         var downloading: Bool
+        /// Bytes transferred so far. The total is not known in advance: ipatool
+        /// reads only the parts of Apple's restore image it needs.
         var fetched: Int64
-        var expected: Int64
         var cacheBytes: Int64
         var error: String?
-
-        /// Rough completion of a download in progress, from the expected size.
-        var fraction: Double {
-            guard expected > 0 else { return 0 }
-            return min(Double(fetched) / Double(expected), 0.99)
-        }
     }
 
     /// Cheap enough to poll every second; returns nil without the bridge.
