@@ -45,7 +45,7 @@ A build phase script errors if this file is missing. The CI scripts generate a n
 
 ## Build Configuration
 
-xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → `Version.xcconfig`, plus `Developer.xcconfig` for signing. Version numbers are in `Configuration/Version.xcconfig` (single source of truth).
+xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → `Version.xcconfig`, plus `Developer.xcconfig` for signing. Version numbers are in `Configuration/Version.xcconfig` (single source of truth; the app target sets no `MARKETING_VERSION` of its own). CI builds pass `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` from `Resources/Scripts/version.sh`, which adds one to the patch per commit since that line last changed and uses the commit count as the build number.
 
 ## Architecture
 

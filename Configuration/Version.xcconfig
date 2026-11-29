@@ -1,6 +1,11 @@
 // Version.xcconfig
-// Single source of truth for version numbers
-// CI can modify this file to update version for all configurations
+// Single source of truth for version numbers.
+//
+// MARKETING_VERSION is the base version. CI builds add one to the patch for
+// every commit after the one that last changed this line (4.3.0, 4.3.1, ...)
+// and use the total commit count as the build number; see
+// Resources/Scripts/version.sh. Edit the line to start a new series (4.4.0).
+// Local Xcode builds use the values below as they are.
 
-MARKETING_VERSION = 4.2.2
+MARKETING_VERSION = 4.3.0
 CURRENT_PROJECT_VERSION = 0

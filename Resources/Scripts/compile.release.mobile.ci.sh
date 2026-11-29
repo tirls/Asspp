@@ -32,12 +32,16 @@ if [ "${ASSPP_IPATOOL:-1}" != "0" ]; then
     bash "$SRCROOT/Resources/Scripts/build.ipatool.sh" "$SRCROOT"
 fi
 
+read -r APP_VERSION APP_BUILD < <(bash "$SRCROOT/Resources/Scripts/version.sh" "$SRCROOT")
+echo "[*] building Asspp $APP_VERSION ($APP_BUILD)"
+
 xcodebuild -workspace "$WORKSPACE" \
     -scheme "$SCHEME" \
     -configuration Release \
     -derivedDataPath "$SRCROOT/build/DerivedDataApp" \
     -destination 'generic/platform=iOS' \
     build \
+    MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$APP_BUILD" \
     DEVELOPMENT_TEAM="" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGN_ENTITLEMENTS="" CODE_SIGNING_ALLOWED="NO" \
     GCC_GENERATE_DEBUGGING_SYMBOLS=YES STRIP_INSTALLED_PRODUCT=NO \
     COPY_PHASE_STRIP=NO UNSTRIPPED_PRODUCT=NO \
