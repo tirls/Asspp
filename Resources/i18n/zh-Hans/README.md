@@ -37,18 +37,34 @@ AltStore 也可以使用同一个源。
 
 ### 首次使用
 
-第一次登录时会下载大约 **175 MB** 的 Apple 组件，ipatool 需要它们来通过商店的设备认证。下载后会缓存起来，之后启动就不用再等。
+第一次登录时会下载大约 **175 MB** 的 Apple 组件（带进度条），ipatool 需要它们来通过商店的设备认证。也可以在添加账号之前，连着 Wi-Fi 在 **设置 → Apple 组件 → 立即下载** 提前下好。下载后会缓存起来（约 78 MB）；存储空间不足时 iOS 可能会清除它们，需要时会自动重新下载。
+
+### 用 Asspp 安装下载的 app
+
+Asspp 通过手机上的一个本地 HTTPS 服务安装下载好的 IPA（域名 `localhost.tirls.cn`，解析到 `127.0.0.1`）。iOS 要求这个服务使用受信任的证书，所以需要信任一次 Asspp 的证书：
+
+1. Asspp → **设置 → 安装证书**，然后在 iOS **设置** 里安装下载好的描述文件。
+2. iOS **设置 → 通用 → 关于本机 → 证书信任设置**：打开 **Asspp Local CA &lt;日期&gt;** 的完全信任（证书名称在 Asspp 的设置里可以看到）。
+
+这个证书是在你的手机上生成的，私钥只存在本机钥匙串里，并且只对 `localhost.tirls.cn` 有效。详见 [LOCAL_CERTIFICATES.md](../../../Resources/Document/LOCAL_CERTIFICATES.md)（英文）。
+
+### 从 Asspp 4.3.1 及更早版本或原版 Asspp 升级
+
+从 4.3.2 起，app 的 Bundle ID 改为 `io.github.tirls.Asspp`（原来是 `wiki.qaq.Asspp`），iOS 会把它当作一个新 app，原有数据不会带过来。只需要做一次：
+
+1. 在**旧的** Asspp 里打开设置，复制**设备 GUID**。想保留的已下载 IPA 先分享出来保存。
+2. 在 SideStore 里删除旧的 Asspp，再从上面的源重新安装。
+3. 在新的 Asspp 里，设置 → **编辑设备 GUID**，粘贴旧的 GUID，这样 Apple 仍然认为是同一台设备。
+4. 重新添加账号。首次登录会重新下载 Apple 组件（约 175 MB）。
+5. iOS 设置 → 通用 → **VPN 与设备管理**：删除旧的 **Asspp Local Installation CA** 描述文件，再按上面的步骤信任新证书。
 
 ## 🖥 macOS
 
-每个版本都会附带 macOS 包（`Asspp.zip`），但它**暂时没有 ipatool 引擎**，仍然使用原来的商店客户端，所以登录、获取许可证和下载在 macOS 上大概率会失败。请使用 iOS 版。
-
-如果仍想试用：解压后把 `Asspp.app` 移到“应用程序”。因为 app 没有公证，需要按住 Control 点击它并选择**打开**，或者在**系统设置 → 隐私与安全性**里允许它运行。
+不再发布 macOS 版本。macOS 版还没有接入 ipatool 引擎，登录、获取许可证和下载都会失败。macOS 代码仍然保留，可以编译（`Resources/Scripts/compile.release.osx.sh`），留待以后适配。
 
 ## 🛠 系统要求
 
 - **iOS**：iOS 17.0 或更高版本。
-- **macOS**：macOS 15.0 或更高版本。
 - **Apple ID**：需要登录才能访问 App Store API。
 
 ## ⚙️ 工作原理
@@ -61,11 +77,14 @@ AltStore 也可以使用同一个源。
 
 详见 [IPATOOL_BRIDGE.md](../../../Resources/Document/IPATOOL_BRIDGE.md)（英文）。
 
+来自原作者 GitHub 账号的 Swift 依赖包都已 fork 到 [tirls](https://github.com/tirls) 名下，并通过镜像配置（`Asspp.xcworkspace/xcshareddata/swiftpm/configuration/mirrors.json`）从这些 fork 拉取，即使原仓库下线也不影响构建。
+
 ## 🔢 版本与发布
 
-- 版本号来自 `Configuration/Version.xcconfig`。`main` 上每多一个提交，patch 号加一（4.3.0、4.3.1……）；构建号是提交总数。欢迎页会同时显示两者，例如 `4.3.1 (170)`。
-- 每次推送 `main` 都会发布 `v<版本号>`，附带 `Asspp.ipa`、`Asspp.zip` 和 `sidestore.json`。
+- 版本号来自 `Configuration/Version.xcconfig`。`main` 上每多一个提交，patch 号加一（4.3.0、4.3.1……）；构建号是 `main` 上的提交数。**设置 → 关于** 会同时显示两者（例如 `4.3.2 (171)`）以及所用的 ipatool 版本。
+- 每次推送 `main` 都会发布 `v<版本号>`，附带 `Asspp.ipa` 和 `sidestore.json`。
 - 每周有一个工作流检查 ipatool 是否有更新；有更新就开一个 PR 锁定新版本，并附上构建结果。
+- CI 会缓存 Unicorn、Go 和 Swift 依赖包，构建之间复用；app 本身每次都完整重新编译。
 
 ### 分支
 
@@ -98,4 +117,4 @@ Asspp 使用 MIT 许可证，详见 [LICENSE](../../../LICENSE)。iOS 发布版�
 
 ---
 
-Copyright © 2025 Lakr Aream. All Rights Reserved.
+Copyright © 2025 Lakr Aream. Fork changes © 2026 tirls. Released under the MIT License.

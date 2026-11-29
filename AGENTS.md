@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Asspp is a multi-account App Store management app (iOS + macOS) for searching, downloading, and installing IPA files. It uses an Xcode workspace (`Asspp.xcworkspace`) with SPM dependencies including [ApplePackage](https://github.com/Lakr233/ApplePackage), the core library for App Store API communication, IPA handling, and signature injection.
 
-Bundle ID: `wiki.qaq.Asspp`. Deployment targets: iOS 17.0, macOS 15.0. Supports iPhone, iPad, and Mac (native, not Catalyst). No test targets exist.
+Bundle ID: `io.github.tirls.Asspp` (the original Asspp used `wiki.qaq.Asspp`; changing it makes iOS and SideStore treat the app as a different app with empty data). Deployment targets: iOS 17.0, macOS 15.0. Supports iPhone, iPad, and Mac (native, not Catalyst). No test targets exist.
 
 ## Build Commands
 
@@ -49,7 +49,8 @@ xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → 
 
 ## CI and Releases
 
-- `.github/workflows/build.yml` builds the iOS IPA (with the ipatool bridge) and the macOS zip on pushes, pull requests and `feat/**`. On a push to `main` it also publishes release `v<version>` with `Asspp.ipa`, `Asspp.zip` and `sidestore.json` (a SideStore/AltStore source written by `Resources/Scripts/sidestore.source.py` from the IPA's own Info.plist).
+- `.github/workflows/build.yml` builds the iOS IPA (with the ipatool bridge) on pushes, pull requests and `feat/**`; the macOS app is not built or released (no ipatool engine there yet). It caches Unicorn, Go and Swift packages outside the checkout (`ASSPP_IPATOOL_WORK`, `ASSPP_SPM_DIR`). On a push to `main` it also publishes release `v<version>` with `Asspp.ipa` and `sidestore.json` (a SideStore/AltStore source written by `Resources/Scripts/sidestore.source.py` from the IPA's own Info.plist).
+- Swift packages hosted under `github.com/Lakr233` resolve through forks under `github.com/tirls` via `Asspp.xcworkspace/xcshareddata/swiftpm/configuration/mirrors.json`. openssl-spm is pinned to `4.0.2`, a tag that exists only in `tirls/openssl-spm` and downloads the identical `libssl.xcframework.zip` (same checksum) from that fork's `storage.4.0.1` release.
 - `.github/workflows/ipatool-update.yml` runs weekly, pushes `ipatool/<sha>` when ipatool's main moves, builds it through `build.yml` (`workflow_call`) and opens a pull request with the result.
 - `.github/workflows/download-checks.yml` runs `Resources/Scripts/check.downloads.sh`.
 
@@ -63,7 +64,7 @@ xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → 
 
 - **AppStore/**: `AppStore` singleton manages accounts and device identifier. `AuthenticationService` handles auth using ApplePackage's SAP-signed authenticator; `AddAccountView` retains the authenticator across verification-code attempts. On iOS device builds that ran `Resources/Scripts/build.ipatool.sh`, `IPATool` (ipatool linked as a Go c-archive, `ASSPP_IPATOOL` flag) handles sign-in, download resolution, version history and license acquisition instead; see `Resources/Document/IPATOOL_BRIDGE.md`. `AppPackage`/`AppPackageArchive`/`UserAccount` are model wrappers around ApplePackage types.
 - **Downloader/**: `Downloads` singleton manages download queue via `Digger`. `PackageManifest` tracks per-download state and IPA signature injection. Downloads persist to `Documents/Asspp/Packages/`.
-- **Installer/**: iOS-only Vapor HTTPS server serving IPA files for OTA installation via `itms-services://` protocol. Uses TLS certs from `Certificates/localhost.qaq.wiki/` bundle.
+- **Installer/**: iOS-only Vapor HTTPS server serving IPA files for OTA installation via `itms-services://` protocol. Serves `https://localhost.tirls.cn:<port>` (public DNS → 127.0.0.1) with a certificate from `LocalCertificateAuthority`, a per-device CA generated with swift-certificates on first use (keys in the device keychain, name-constrained to that host, server certificate renewed automatically). See `Resources/Document/LOCAL_CERTIFICATES.md`.
 - **DeviceCTL/**: macOS-only device management via `devicectl` CLI. `DeviceManager` handles app installation to connected iOS devices.
 - **LogManager.swift**: Thread-safe log singleton feeding `Settings/LogView`.
 

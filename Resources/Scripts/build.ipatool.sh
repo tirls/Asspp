@@ -125,7 +125,7 @@ mkdir -p "$BRIDGE_BUILD"
     export CC="$CLANG"
     export CGO_CFLAGS="$TARGET_FLAGS"
     export CGO_LDFLAGS="$TARGET_FLAGS"
-    go build -trimpath -buildmode=c-archive -ldflags="-s -w" \
+    go build -trimpath -buildmode=c-archive -ldflags="-s -w -X main.ipatoolRevision=$IPATOOL_REVISION" \
         -o "$BRIDGE_BUILD/libipatoolbridge.a" ./asspp/bridge
 )
 

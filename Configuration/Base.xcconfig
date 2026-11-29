@@ -8,7 +8,9 @@
 
 // MARK: - App Identity
 
-PRODUCT_BUNDLE_IDENTIFIER = wiki.qaq.Asspp
+// io.github.tirls.Asspp since 4.3 (was wiki.qaq.Asspp in the original Asspp).
+// Changing it makes iOS and SideStore treat the app as a different app.
+PRODUCT_BUNDLE_IDENTIFIER = io.github.tirls.Asspp
 PRODUCT_NAME = $(TARGET_NAME)
 
 // MARK: - Deployment Targets

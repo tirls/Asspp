@@ -16,7 +16,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -24,6 +27,11 @@ const (
 	remoteChunkSize   = 1 << 20
 	remoteChunkLimit  = 24
 	progressReportRaw = 16 << 20
+
+	// AssppExpectedDownload is the approximate transfer of a first-time Load.
+	// The exact amount depends on the pinned restore image; Load logs the
+	// real total so this estimate can be corrected.
+	AssppExpectedDownload = 175 << 20
 )
 
 var (
@@ -34,7 +42,53 @@ var (
 	loaded *Bundle
 
 	remoteCaches sync.Map // *remoteFile -> *remoteChunks
+
+	// Read without loadMu so a status query never waits for a running Load.
+	statusFetched     atomic.Int64
+	statusDownloading atomic.Bool
+	statusLoaded      atomic.Bool
+	statusFailure     atomic.Value // string
 )
+
+// AssppStatus describes the Apple components for Asspp's settings screen.
+type AssppStatus struct {
+	Cached      bool   `json:"cached"`      // all files are on disk with the expected sizes
+	Loaded      bool   `json:"loaded"`      // verified and in memory in this process
+	Downloading bool   `json:"downloading"` // a Load is transferring data now
+	Fetched     int64  `json:"fetched"`     // bytes transferred by the current or last Load
+	Expected    int64  `json:"expected"`    // estimated bytes of a first-time Load
+	CacheBytes  int64  `json:"cacheBytes"`  // size of the cached files on disk
+	Error       string `json:"error,omitempty"`
+}
+
+// AssppStatusSnapshot reports progress and cache state. It checks file sizes
+// only; Load still verifies every digest before the files are used.
+func AssppStatusSnapshot() AssppStatus {
+	status := AssppStatus{
+		Loaded:      statusLoaded.Load(),
+		Downloading: statusDownloading.Load(),
+		Fetched:     statusFetched.Load(),
+		Expected:    AssppExpectedDownload,
+	}
+	if failure, ok := statusFailure.Load().(string); ok {
+		status.Error = failure
+	}
+
+	if directory, err := cacheDirectory(); err == nil {
+		status.Cached = true
+		for _, spec := range requiredFiles {
+			info, err := os.Stat(filepath.Join(directory, spec.name))
+			if err != nil || info.Size() != int64(spec.size) {
+				status.Cached = false
+
+				continue
+			}
+			status.CacheBytes += info.Size()
+		}
+	}
+
+	return status
+}
 
 // SetProgressHandler receives human-readable progress for the first-time
 // download of Apple components. Messages never contain account data.
@@ -64,9 +118,12 @@ func Load(ctx context.Context) (Bundle, error) {
 	}
 
 	started := time.Now()
-	report("Preparing Apple components (first use downloads about 175 MB)")
+	statusFetched.Store(0)
+	statusFailure.Store("")
+	report("Preparing Apple components (first use downloads about %d MB)", AssppExpectedDownload>>20)
 
 	bundle, err := loadUncached(ctx)
+	statusDownloading.Store(false)
 
 	remoteCaches.Range(func(key, _ interface{}) bool {
 		remoteCaches.Delete(key)
@@ -75,14 +132,17 @@ func Load(ctx context.Context) (Bundle, error) {
 	})
 
 	if err != nil {
+		statusFailure.Store(err.Error())
 		report("Apple components failed after %s: %v", time.Since(started).Round(time.Second), err)
 
 		return Bundle{}, err
 	}
 
-	report("Apple components ready in %s", time.Since(started).Round(time.Second))
+	report("Apple components ready in %s (%d MB transferred)",
+		time.Since(started).Round(time.Second), statusFetched.Load()>>20)
 
 	loaded = &bundle
+	statusLoaded.Store(true)
 
 	return bundle, nil
 }
@@ -107,6 +167,8 @@ func chunksFor(file *remoteFile) *remoteChunks {
 func (c *remoteChunks) account(count int) {
 	c.fetched += int64(count)
 	c.requests++
+	statusFetched.Add(int64(count))
+	statusDownloading.Store(true)
 
 	if c.fetched-c.reported >= progressReportRaw {
 		c.reported = c.fetched

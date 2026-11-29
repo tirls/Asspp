@@ -29,11 +29,18 @@ EOF
 read -r APP_VERSION APP_BUILD < <(bash "$SRCROOT/Resources/Scripts/version.sh" "$SRCROOT")
 echo "[*] building Asspp $APP_VERSION ($APP_BUILD)"
 
+SPM_ARGS=()
+if [ -n "${ASSPP_SPM_DIR:-}" ]; then
+    mkdir -p "$ASSPP_SPM_DIR"
+    SPM_ARGS=(-clonedSourcePackagesDirPath "$ASSPP_SPM_DIR")
+fi
+
 xcodebuild -workspace "$WORKSPACE" \
     -scheme "$SCHEME" \
     -configuration Release \
     -derivedDataPath "$SRCROOT/build/DerivedDataApp" \
     -destination 'generic/platform=macOS' \
+    "${SPM_ARGS[@]}" \
     build \
     MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$APP_BUILD" \
     DEVELOPMENT_TEAM="" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGN_ENTITLEMENTS="" CODE_SIGNING_ALLOWED="NO" \

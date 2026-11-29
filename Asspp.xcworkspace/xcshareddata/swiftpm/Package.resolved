@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Lakr233/openssl-spm.git",
       "state" : {
-        "revision" : "eac8fdd510ebbcd410982d209a4b1dc67eb063ce",
-        "version" : "4.0.1"
+        "revision" : "61fa0a3d9badbd84359d8cd5d89a65fd664cdb60",
+        "version" : "4.0.2"
       }
     },
     {

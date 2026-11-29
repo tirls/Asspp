@@ -4,23 +4,6 @@
     "" : {
       "shouldTranslate" : false
     },
-    "@Lakr233" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "@Lakr233"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "@Lakr233"
-          }
-        }
-      }
-    },
     "%@" : {
       "localizations" : {
         "en" : {
@@ -3170,6 +3153,678 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法将账户保存到钥匙串。请检查应用签名和钥匙串访问权限，然后重试。"
+          }
+        }
+      }
+    },
+    "This account already owns a license for this app. You can download it directly." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account already owns a license for this app. You can download it directly."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个账号已经拥有该应用的许可证，可以直接下载。"
+          }
+        }
+      }
+    },
+    "This app requires a subscription (for example Apple Arcade), so a free license cannot be acquired." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app requires a subscription (for example Apple Arcade), so a free license cannot be acquired."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该应用需要订阅（例如 Apple Arcade），无法免费获取许可证。"
+          }
+        }
+      }
+    },
+    "This app is temporarily unavailable in this region. Try again later or use an account from another region." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app is temporarily unavailable in this region. Try again later or use an account from another region."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该应用在这个地区暂时无法获取。请稍后再试，或使用其他地区的账号。"
+          }
+        }
+      }
+    },
+    "The app was not found in this region's App Store. It may have been removed or is not offered in this region." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app was not found in this region's App Store. It may have been removed or is not offered in this region."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这个地区的 App Store 中找不到该应用，可能已下架或不在此地区提供。"
+          }
+        }
+      }
+    },
+    "Asspp sent an invalid request. Export the log from Settings and report it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asspp sent an invalid request. Export the log from Settings and report it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asspp 发送了无效的请求。请在设置中导出日志并反馈。"
+          }
+        }
+      }
+    },
+    "This Apple ID is disabled or locked. Unlock it at iforgot.apple.com, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Apple ID is disabled or locked. Unlock it at iforgot.apple.com, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Apple ID 已被停用或锁定。请先在 iforgot.apple.com 解锁，然后重试。"
+          }
+        }
+      }
+    },
+    "Apple did not accept the verification code. Request a new six-digit code and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple did not accept the verification code. Request a new six-digit code and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 没有接受这个验证码。请获取新的 6 位验证码后重试。"
+          }
+        }
+      }
+    },
+    "The verification code must be exactly six digits." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The verification code must be exactly six digits."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "验证码必须是 6 位数字。"
+          }
+        }
+      }
+    },
+    "Apple is limiting sign-in attempts. Wait a while before trying again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple is limiting sign-in attempts. Wait a while before trying again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 正在限制登录频率，请过一段时间再试。"
+          }
+        }
+      }
+    },
+    "Apple did not return a usable sign-in response. Try again later, or from another network (for example with your proxy or VPN turned off)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple did not return a usable sign-in response. Try again later, or from another network (for example with your proxy or VPN turned off)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 没有返回有效的登录结果。请稍后再试，或换一个网络（例如关闭代理或 VPN）。"
+          }
+        }
+      }
+    },
+    "The updated App Store terms could not be accepted automatically. Sign in to the App Store on an Apple device with this account, accept the terms, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The updated App Store terms could not be accepted automatically. Sign in to the App Store on an Apple device with this account, accept the terms, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法自动接受更新后的 App Store 条款。请在 Apple 设备的 App Store 中登录这个账号并接受条款，然后重试。"
+          }
+        }
+      }
+    },
+    "The account's region does not match this store and could not be corrected automatically. Sign in to this account again, then retry." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account's region does not match this store and could not be corrected automatically. Sign in to this account again, then retry."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账号地区与当前商店不一致，且无法自动纠正。请重新登录这个账号后再试。"
+          }
+        }
+      }
+    },
+    "Only free apps can be licensed here. Buy paid apps in the App Store first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only free apps can be licensed here. Buy paid apps in the App Store first."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里只能获取免费应用的许可证。付费应用请先在 App Store 购买。"
+          }
+        }
+      }
+    },
+    "Downloading the Apple components failed. Check the network and try again; the first use downloads about 175 MB." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the Apple components failed. Check the network and try again; the first use downloads about 175 MB."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 组件下载失败。请检查网络后重试；首次使用需要下载约 175 MB。"
+          }
+        }
+      }
+    },
+    "The network connection failed or timed out. Check the network and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network connection failed or timed out. Check the network and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络连接失败或超时，请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "The App Store rejected the request without giving a reason. Try again later." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The App Store rejected the request without giving a reason. Try again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 拒绝了这个请求，但没有说明原因。请稍后再试。"
+          }
+        }
+      }
+    },
+    "The App Store returned: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The App Store returned: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 返回：%@"
+          }
+        }
+      }
+    },
+    "The request failed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The request failed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请求失败。"
+          }
+        }
+      }
+    },
+    "Details: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "详细信息：%@"
+          }
+        }
+      }
+    },
+    "This account already owns a license for this app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account already owns a license for this app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个账号已经拥有该应用的许可证。"
+          }
+        }
+      }
+    },
+    "Search failed. Check the network and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search failed. Check the network and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索失败，请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "Recent Searches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Searches"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近搜索"
+          }
+        }
+      }
+    },
+    "Clear Recent Searches" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Recent Searches"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除最近搜索"
+          }
+        }
+      }
+    },
+    "Preparing Apple components…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing Apple components…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在准备 Apple 组件…"
+          }
+        }
+      }
+    },
+    "%@ of about %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of about %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / 约 %@"
+          }
+        }
+      }
+    },
+    "%@/s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/s"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@/秒"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状态"
+          }
+        }
+      }
+    },
+    "Size on Disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size on Disk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "占用空间"
+          }
+        }
+      }
+    },
+    "Download Now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download Now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即下载"
+          }
+        }
+      }
+    },
+    "Apple Components" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Components"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 组件"
+          }
+        }
+      }
+    },
+    "ipatool needs these Apple components to pass the App Store's device checks. They download once (about 175 MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ipatool needs these Apple components to pass the App Store's device checks. They download once (about 175 MB) on the first sign-in; download them here on Wi-Fi to skip the wait. iOS may remove them when storage is low, and they download again when needed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ipatool 需要这些 Apple 组件来通过 App Store 的设备认证。它们会在首次登录时下载一次（约 175 MB）；也可以在这里连着 Wi-Fi 提前下载，省去登录时的等待。存储空间不足时 iOS 可能会清除它们，需要时会自动重新下载。"
+          }
+        }
+      }
+    },
+    "Downloading…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载…"
+          }
+        }
+      }
+    },
+    "Ready" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已就绪"
+          }
+        }
+      }
+    },
+    "Downloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载"
+          }
+        }
+      }
+    },
+    "Not Downloaded" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Downloaded"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未下载"
+          }
+        }
+      }
+    },
+    "Downloading the Apple components needed for the first sign-in. Keep Asspp open." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the Apple components needed for the first sign-in. Keep Asspp open."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载首次登录所需的 Apple 组件，请保持 Asspp 处于打开状态。"
+          }
+        }
+      }
+    },
+    "Signing in…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在登录…"
+          }
+        }
+      }
+    },
+    "Check for Updates" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新"
+          }
+        }
+      }
+    },
+    "Source Code" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source Code"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源代码"
+          }
+        }
+      }
+    },
+    "Based on Asspp by Lakr Aream. Sign-in, licenses and downloads use ipatool by Majd Alfhaily." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on Asspp by Lakr Aream. Sign-in, licenses and downloads use ipatool by Majd Alfhaily."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基于 Lakr Aream 的 Asspp。登录、许可证和下载使用 Majd Alfhaily 的 ipatool。"
+          }
+        }
+      }
+    },
+    "Certificate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "证书"
+          }
+        }
+      }
+    },
+    "Grant local network permission to install apps. For on-device installation, tap Install Certificate, install the downloaded profile in iOS Settings, then turn on full trust for this certificate in Settings → General → About → Certificate Trust Settings. The certificate was created on this device and only works for %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant local network permission to install apps. For on-device installation, tap Install Certificate, install the downloaded profile in iOS Settings, then turn on full trust for this certificate in Settings → General → About → Certificate Trust Settings. The certificate was created on this device and only works for %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 app 需要授予本地网络权限。要在本机安装，请点“安装证书”，在 iOS 设置中安装下载的描述文件，然后在 设置 → 通用 → 关于本机 → 证书信任设置 中打开这个证书的完全信任。这个证书是在本机上生成的，只对 %@ 有效。"
           }
         }
       }

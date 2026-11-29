@@ -13,7 +13,7 @@ final nonisolated class LogManager: Sendable {
 
     private static let maxMessages = 2000
 
-    private let messageQueue = DispatchQueue(label: "wiki.qaq.log")
+    private let messageQueue = DispatchQueue(label: "io.github.tirls.asspp.log")
     // Confined to messageQueue, so a single formatter instance is safe to reuse.
     private nonisolated(unsafe) let timestampFormatter = ISO8601DateFormatter()
     private nonisolated(unsafe) var messages: [String] = []
