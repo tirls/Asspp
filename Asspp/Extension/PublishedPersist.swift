@@ -101,7 +101,7 @@ struct Persist<Value: Codable> {
         // Encode on the mutating thread so reference-type values cannot be
         // mutated mid-encode, then serialize the writes so rapid updates land
         // in order.
-        let persistQueue = DispatchQueue(label: "wiki.qaq.persist.\(key)")
+        let persistQueue = DispatchQueue(label: "io.github.tirls.asspp.persist.\(key)")
         self.persistQueue = persistQueue
         var cancellables: Set<AnyCancellable> = .init()
         subject

@@ -15,13 +15,13 @@ LoggingSystem.bootstrap { label in
 }
 
 let logger = {
-    var logger = Logger(label: "wiki.qaq.asspp")
+    var logger = Logger(label: "io.github.tirls.asspp")
     logger.logLevel = .debug
     return logger
 }()
 
 APLogger.verbose = false
-APLogger.logger = Logger(label: "wiki.qaq.asspp.applepackage")
+APLogger.logger = Logger(label: "io.github.tirls.asspp.applepackage")
 
 // Shown on the welcome screen, e.g. "4.3.1 (234)". Both values come from
 // Configuration/Version.xcconfig, set per commit by Resources/Scripts/version.sh.

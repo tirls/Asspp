@@ -3796,6 +3796,38 @@
           }
         }
       }
+    },
+    "Certificate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "证书"
+          }
+        }
+      }
+    },
+    "Grant local network permission to install apps. For on-device installation, tap Install Certificate, install the downloaded profile in iOS Settings, then turn on full trust for this certificate in Settings → General → About → Certificate Trust Settings. The certificate was created on this device and only works for %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grant local network permission to install apps. For on-device installation, tap Install Certificate, install the downloaded profile in iOS Settings, then turn on full trust for this certificate in Settings → General → About → Certificate Trust Settings. The certificate was created on this device and only works for %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 app 需要授予本地网络权限。要在本机安装，请点“安装证书”，在 iOS 设置中安装下载的描述文件，然后在 设置 → 通用 → 关于本机 → 证书信任设置 中打开这个证书的完全信任。这个证书是在本机上生成的，只对 %@ 有效。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -11,37 +11,30 @@ import NIOTLS
 import Vapor
 
 extension Installer {
-    static let sni = "app.localhost.qaq.wiki"
-    static let pem = Bundle.main.url(
-        forResource: "localhost.qaq.wiki-key",
-        withExtension: "pem",
-        subdirectory: "Certificates/localhost.qaq.wiki",
-    )
-    static let crt = Bundle.main.url(
-        forResource: "localhost.qaq.wiki",
-        withExtension: "pem",
-        subdirectory: "Certificates/localhost.qaq.wiki",
-    )
-    static let ca = Bundle.main.url(
-        forResource: "rootCA",
-        withExtension: "pem",
-        subdirectory: "Certificates/localhost.qaq.wiki",
-    )!
+    /// Host the install server presents; see LocalCertificateAuthority.
+    static let sni = LocalCertificateAuthority.hostname
+
+    /// The CA certificate file that Settings → Install Certificate serves.
+    /// Reading it creates the device's CA on first use.
+    static var ca: URL {
+        do {
+            _ = try LocalCertificateAuthority.identity()
+        } catch {
+            logger.error("local CA unavailable: \(error.localizedDescription)")
+        }
+        return LocalCertificateAuthority.caFileURL
+    }
 
     static var caURL: URL = .init(fileURLWithPath: "/tmp/")
     static var caInstaller: Installer?
 
     static func setupTLS() throws -> TLSConfiguration {
-        guard let crt, let pem else {
-            throw NSError(domain: "Installer", code: 0, userInfo: [
-                NSLocalizedDescriptionKey: "Failed to load ssl certificates",
-            ])
-        }
-        return try TLSConfiguration.makeServerConfiguration(
-            certificateChain: NIOSSLCertificate
-                .fromPEMFile(crt.path)
-                .map { NIOSSLCertificateSource.certificate($0) },
-            privateKey: NIOSSLPrivateKeySource.privateKey(NIOSSLPrivateKey(file: pem.path, format: .pem)),
+        let identity = try LocalCertificateAuthority.identity()
+        let certificate = try NIOSSLCertificate(bytes: Array(identity.leafCertificate.utf8), format: .pem)
+        let privateKey = try NIOSSLPrivateKey(bytes: Array(identity.leafPrivateKey.utf8), format: .pem)
+        return TLSConfiguration.makeServerConfiguration(
+            certificateChain: [.certificate(certificate)],
+            privateKey: .privateKey(privateKey),
         )
     }
 }

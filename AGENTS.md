@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Asspp is a multi-account App Store management app (iOS + macOS) for searching, downloading, and installing IPA files. It uses an Xcode workspace (`Asspp.xcworkspace`) with SPM dependencies including [ApplePackage](https://github.com/Lakr233/ApplePackage), the core library for App Store API communication, IPA handling, and signature injection.
 
-Bundle ID: `wiki.qaq.Asspp`. Deployment targets: iOS 17.0, macOS 15.0. Supports iPhone, iPad, and Mac (native, not Catalyst). No test targets exist.
+Bundle ID: `io.github.tirls.Asspp` (the original Asspp used `wiki.qaq.Asspp`; changing it makes iOS and SideStore treat the app as a different app with empty data). Deployment targets: iOS 17.0, macOS 15.0. Supports iPhone, iPad, and Mac (native, not Catalyst). No test targets exist.
 
 ## Build Commands
 
@@ -64,7 +64,7 @@ xcconfig hierarchy: `Debug.xcconfig`/`Release.xcconfig` → `Base.xcconfig` → 
 
 - **AppStore/**: `AppStore` singleton manages accounts and device identifier. `AuthenticationService` handles auth using ApplePackage's SAP-signed authenticator; `AddAccountView` retains the authenticator across verification-code attempts. On iOS device builds that ran `Resources/Scripts/build.ipatool.sh`, `IPATool` (ipatool linked as a Go c-archive, `ASSPP_IPATOOL` flag) handles sign-in, download resolution, version history and license acquisition instead; see `Resources/Document/IPATOOL_BRIDGE.md`. `AppPackage`/`AppPackageArchive`/`UserAccount` are model wrappers around ApplePackage types.
 - **Downloader/**: `Downloads` singleton manages download queue via `Digger`. `PackageManifest` tracks per-download state and IPA signature injection. Downloads persist to `Documents/Asspp/Packages/`.
-- **Installer/**: iOS-only Vapor HTTPS server serving IPA files for OTA installation via `itms-services://` protocol. Uses TLS certs from `Certificates/localhost.qaq.wiki/` bundle.
+- **Installer/**: iOS-only Vapor HTTPS server serving IPA files for OTA installation via `itms-services://` protocol. Serves `https://localhost.tirls.cn:<port>` (public DNS → 127.0.0.1) with a certificate from `LocalCertificateAuthority`, a per-device CA generated with swift-certificates on first use (keys in the device keychain, name-constrained to that host, server certificate renewed automatically). See `Resources/Document/LOCAL_CERTIFICATES.md`.
 - **DeviceCTL/**: macOS-only device management via `devicectl` CLI. `DeviceManager` handles app installation to connected iOS devices.
 - **LogManager.swift**: Thread-safe log singleton feeding `Settings/LogView`.
 
