@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This repository has been archived and superseded by [App Storm (`tirls/AppStorm`)](https://github.com/tirls/AppStorm).**
+>
+> Future updates, fixes, and releases will be published under **App Storm** (Bundle ID: `io.github.tirls.AppStorm`). It can be installed alongside Asspp without conflict; if you want to keep your existing device identity, copy your **Device GUID** from Asspp Settings into App Storm.
+
 <p align="center">
   <img src="./Asspp/App/Assets.xcassets/AppIcon.appiconset/asspp_512.png" width="128" height="128" alt="Asspp icon">
 </p>

@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **本仓库已归档停止维护，项目已迁移至全新独立仓库：[App Storm（`tirls/AppStorm`）](https://github.com/tirls/AppStorm)。**
+>
+> 后续更新、修复与发版均在 **App Storm**（新 Bundle ID：`io.github.tirls.AppStorm`）进行。新旧应用可共存安装；如需沿用原设备身份，可在旧版设置中复制 **设备 GUID** 填入 App Storm。
+
 <p align="center">
   <img src="../../../Asspp/App/Assets.xcassets/AppIcon.appiconset/asspp_512.png" width="128" height="128" alt="Asspp 图标">
 </p>
