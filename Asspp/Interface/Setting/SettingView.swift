@@ -168,7 +168,7 @@ struct SettingView: View {
             } header: {
                 Text("About")
             } footer: {
-                Text("Based on Asspp by Lakr Aream. Sign-in, licenses and downloads use ipatool by Majd Alfhaily.")
+                Text("App Storm is based on Asspp by Lakr Aream. Sign-in, licenses and downloads use ipatool by Majd Alfhaily and Unicorn.")
             }
 
             Section {

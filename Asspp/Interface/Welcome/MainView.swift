@@ -166,7 +166,7 @@ struct MainView: View {
                 .disabled(selection == nil)
             }
             CommandGroup(replacing: .help) {
-                Button("Asspp Help", systemImage: "") {
+                Button("App Storm Help", systemImage: "") {
                     NSWorkspace.shared.open(AppLinks.repository)
                 }
             }

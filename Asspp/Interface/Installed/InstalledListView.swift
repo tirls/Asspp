@@ -48,7 +48,7 @@
                         vm.checkForUpdate(app, for: device)
                     }
                 }
-                Text("\(installedApps.count) apps installed by Asspp")
+                Text("\(installedApps.count) apps installed by App Storm")
             } header: {
                 HStack {
                     Label(device.name, systemImage: device.type.symbol)

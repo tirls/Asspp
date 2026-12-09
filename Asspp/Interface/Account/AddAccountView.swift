@@ -128,10 +128,10 @@ struct AddAccountView: View {
                 if isAuthenticating, IPATool.isAvailable {
                     VStack(alignment: .leading, spacing: 4) {
                         if components.isDownloading, let status = components.status {
-                            Text("Downloading the Apple components needed for the first sign-in. Keep Asspp open.")
+                            Text("Downloading the Apple components needed for the first sign-in. Keep App Storm open.")
                             AppleComponentsProgress(status: status, bytesPerSecond: components.bytesPerSecond)
                         } else if components.status?.cached != true {
-                            Text("The first sign-in downloads several hundred MB of Apple components and can take a long time. Keep Asspp open.")
+                            Text("The first sign-in downloads several hundred MB of Apple components and can take a long time. Keep App Storm open.")
                         } else {
                             Text("Signing in…")
                         }

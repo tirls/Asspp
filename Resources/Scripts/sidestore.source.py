@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write a SideStore / AltStore source (apps.json) for one Asspp release.
+"""Write a SideStore / AltStore source (apps.json) for one App Storm release.
 
 Everything that describes the app is read from the IPA itself (bundle ID,
 version, build, minimum iOS, privacy strings), so the source can never claim a
@@ -7,7 +7,7 @@ version the package does not contain. Pass --expect-version to fail when the
 IPA was built with a different version than the release tag.
 
 Usage:
-  sidestore.source.py --ipa Asspp.ipa --repo owner/name --tag v4.3.1 \
+  sidestore.source.py --ipa AppStorm.ipa --repo owner/name --tag v4.3.1 \
       --expect-version 4.3.1 --notes-file notes.md --output sidestore.json
 """
 
@@ -19,7 +19,7 @@ import plistlib
 import sys
 import zipfile
 
-ICON_PATH = "Asspp/App/Assets.xcassets/AppIcon.appiconset/asspp_512.png"
+ICON_PATH = "Asspp/App/Assets.xcassets/AppIcon.appiconset/appstorm_512.png"
 
 
 def read_info_plist(ipa_path):
@@ -50,7 +50,7 @@ def main():
     bundle_id = info.get("CFBundleIdentifier")
     version = info.get("CFBundleShortVersionString")
     build = info.get("CFBundleVersion")
-    name = info.get("CFBundleDisplayName") or info.get("CFBundleName") or "Asspp"
+    name = info.get("CFBundleDisplayName") or info.get("CFBundleName") or "App Storm"
     min_os = info.get("MinimumOSVersion", "17.0")
 
     if not bundle_id or not version or not build:
@@ -74,10 +74,12 @@ def main():
     today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     owner = args.repo.split("/")[0]
 
+    ipa_filename = os.path.basename(args.ipa)
     source = {
-        "name": f"Asspp ({owner})",
+        "name": f"App Storm ({owner})",
+        # Kept as .asspp so existing tirls/Asspp SideStore subscribers receive updates in place.
         "identifier": f"io.github.{owner.lower()}.asspp",
-        "subtitle": "Multi-account, multi-region App Store client",
+        "subtitle": "Multi-account, multi-region iOS app client",
         "website": base,
         "iconURL": f"{raw}/{ICON_PATH}",
         "apps": [
@@ -85,11 +87,11 @@ def main():
                 "name": name,
                 "bundleIdentifier": bundle_id,
                 "developerName": owner,
-                "subtitle": "Download IPAs from any App Store region",
+                "subtitle": "Download IPAs from any storefront region",
                 "localizedDescription": (
-                    "Asspp manages multiple Apple IDs across App Store regions: search, "
-                    "acquire licenses for free apps, download IPAs and older versions. "
-                    "Sign-in, licenses and downloads use ipatool's Store engine."
+                    "App Storm (formerly tirls/Asspp) manages multiple Apple IDs across "
+                    "App Store regions: search, acquire licenses for free apps, download "
+                    "signed IPAs and older versions. Based on Asspp and powered by ipatool."
                 ),
                 "iconURL": f"{raw}/{ICON_PATH}",
                 "category": "utilities",
@@ -98,8 +100,8 @@ def main():
                         "version": version,
                         "buildVersion": str(build),
                         "date": today,
-                        "localizedDescription": notes or f"Asspp {version} ({build})",
-                        "downloadURL": f"{base}/releases/download/{args.tag}/Asspp.ipa",
+                        "localizedDescription": notes or f"App Storm {version} ({build})",
+                        "downloadURL": f"{base}/releases/download/{args.tag}/{ipa_filename}",
                         "size": os.path.getsize(args.ipa),
                         "minOSVersion": min_os,
                     }

@@ -1,6 +1,6 @@
 {
   "fill": {
-    "automatic-gradient": "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+    "automatic-gradient": "extended-srgb:0.93333,0.95294,0.98039,1.00000"
   },
   "groups": [
     {
@@ -10,8 +10,8 @@
           "fill": "none",
           "glass": true,
           "hidden": false,
-          "image-name": "pineapple.png",
-          "name": "pineapple"
+          "image-name": "appstorm_deck.png",
+          "name": "appstorm_deck"
         }
       ],
       "shadow": {

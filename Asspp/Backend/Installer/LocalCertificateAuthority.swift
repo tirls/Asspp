@@ -54,7 +54,7 @@ enum LocalCertificateAuthority {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return base
             .appendingPathComponent("Installer", isDirectory: true)
-            .appendingPathComponent("Asspp-Local-CA.pem")
+            .appendingPathComponent("AppStorm-Local-CA.pem")
     }
 
     /// The CA's display name, as it appears in iOS Certificate Trust Settings.
@@ -123,10 +123,10 @@ enum LocalCertificateAuthority {
         let stampFormatter = DateFormatter()
         stampFormatter.locale = Locale(identifier: "en_US_POSIX")
         stampFormatter.dateFormat = "yyyy-MM-dd HH:mm"
-        let caName = "Asspp Local CA \(stampFormatter.string(from: now))"
+        let caName = "App Storm Local CA \(stampFormatter.string(from: now))"
         let name = try DistinguishedName {
             CommonName(caName)
-            OrganizationName("Asspp")
+            OrganizationName("App Storm")
         }
 
         let certificate = try Certificate(
@@ -171,7 +171,7 @@ enum LocalCertificateAuthority {
 
         let subject = try DistinguishedName {
             CommonName(authority.hostname)
-            OrganizationName("Asspp")
+            OrganizationName("App Storm")
         }
         let authorityKeyID = SubjectKeyIdentifier(hash: caCertificate.publicKey).keyIdentifier
 

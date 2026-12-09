@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Asspp"
+            "value" : "App Storm"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asspp"
+            "value" : "App Storm"
           }
         }
       }
@@ -26,13 +26,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Asspp"
+            "value" : "App Storm"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asspp"
+            "value" : "App Storm"
           }
         }
       }
@@ -44,13 +44,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Asspp requires this permission to communicate with install service on your device."
+            "value" : "App Storm requires this permission to communicate with install service on your device."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asspp 需要这个权限才能与你设备上的安装服务通信。"
+            "value" : "App Storm 需要这个权限才能与你设备上的安装服务通信。"
           }
         }
       }

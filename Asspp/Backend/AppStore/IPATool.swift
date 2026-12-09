@@ -71,7 +71,7 @@ enum IPAToolError: LocalizedError, Equatable {
         case "appNotFound":
             return String(localized: "The app was not found in this region's App Store. It may have been removed or is not offered in this region.")
         case "invalidRequest":
-            return String(localized: "Asspp sent an invalid request. Export the log from Settings and report it.")
+            return String(localized: "App Storm sent an invalid request. Export the log from Settings and report it.")
         case "invalidResponse", "invalidPackage":
             return message // already localized by IPATool.swift
         default:

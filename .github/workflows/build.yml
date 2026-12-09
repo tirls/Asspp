@@ -1,11 +1,11 @@
 name: Build App
 
 # Every push to main builds the iOS app and publishes a GitHub release
-# v<version> with Asspp.ipa and a SideStore source (sidestore.json).
+# v<version> with AppStorm.ipa and a SideStore source (sidestore.json).
 # Pull requests, feat/** branches and the ipatool update workflow only build.
 #
 # Stable links to the newest release:
-#   https://github.com/<owner>/<repo>/releases/latest/download/Asspp.ipa
+#   https://github.com/<owner>/<repo>/releases/latest/download/AppStorm.ipa
 #   https://github.com/<owner>/<repo>/releases/latest/download/sidestore.json
 #
 # The macOS app is not built or released: it does not include the ipatool
@@ -128,16 +128,16 @@ jobs:
       - name: Build
         run: |
           chmod +x Resources/Scripts/compile.release.mobile.ci.sh
-          ./Resources/Scripts/compile.release.mobile.ci.sh "$(pwd)" "${RUNNER_TEMP}/Asspp.ipa"
+          ./Resources/Scripts/compile.release.mobile.ci.sh "$(pwd)" "${RUNNER_TEMP}/AppStorm.ipa"
 
       - name: Check release privacy
-        run: python3 Resources/Scripts/check.release.privacy.py "${RUNNER_TEMP}/Asspp.ipa"
+        run: python3 Resources/Scripts/check.release.privacy.py "${RUNNER_TEMP}/AppStorm.ipa"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Asspp.ipa
-          path: ${{ runner.temp }}/Asspp.ipa
+          name: AppStorm.ipa
+          path: ${{ runner.temp }}/AppStorm.ipa
 
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -193,7 +193,7 @@ jobs:
       - name: Write SideStore source
         run: |
           python3 Resources/Scripts/sidestore.source.py \
-            --ipa dist/Asspp.ipa \
+            --ipa dist/AppStorm.ipa \
             --repo "$GITHUB_REPOSITORY" \
             --tag "${{ steps.version.outputs.tag }}" \
             --expect-version "${{ steps.version.outputs.version }}" \
@@ -208,18 +208,18 @@ jobs:
           BUILD: ${{ steps.version.outputs.build }}
         run: |
           set -euo pipefail
-          assets=(dist/Asspp.ipa dist/sidestore.json)
+          assets=(dist/AppStorm.ipa dist/sidestore.json)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${assets[@]}" --clobber
           else
             gh release create "$TAG" "${assets[@]}" \
               --target "$GITHUB_SHA" \
-              --title "Asspp $VERSION ($BUILD)" \
+              --title "App Storm $VERSION ($BUILD)" \
               --notes-file dist/notes.md \
               --latest
           fi
           {
             echo ""
-            echo "- IPA: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Asspp.ipa"
+            echo "- IPA: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/AppStorm.ipa"
             echo "- SideStore source: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/sidestore.json"
           } >> "$GITHUB_STEP_SUMMARY"
